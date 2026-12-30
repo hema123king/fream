@@ -85,16 +85,29 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
     </div>
     <div id="status">اكتب السكريبت وبعدها اضغط معاينة.</div>
   </section>
+  <section class="card" id="projectsCard">
+    <h2>المشاريع</h2>
+    <div class="row">
+      <button class="btn ghost" id="saveProject">حفظ المشروع</button>
+      <button class="btn ghost" id="newProject">مشروع جديد</button>
+    </div>
+    <ul class="scenes" id="projectList" style="max-height:180px;margin-top:10px"></ul>
+  </section>
   <section class="card">
     <h2>المعاينة</h2>
     <iframe id="preview" title="معاينة المشهد"></iframe>
     <div id="out"></div>
+    <h2 style="margin-top:14px">الفيديوهات اللي اتعملت</h2>
+    <button class="chip" id="refreshVideos">تحديث القايمة</button>
+    <ul class="scenes" id="videoList" style="max-height:220px;margin-top:8px"></ul>
   </section>
 </main>
 <script type="module">
 import { composeInBrowser, TEMPLATES } from './web/compose.js';
 import { scenesFromReply } from './web/modelreply.js';
 import { sceneReport } from './validate.mjs';
+import { saveProject, listProjects, deleteProject, putAudio, getAudio } from './web/store.js';
+import { listVideos } from './web/videos.js';
 import { putJob, dispatch, waitForVideo } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
@@ -280,6 +293,99 @@ $('render').addEventListener('click', async () => {
   $('status').textContent = 'تم — الفيديو جاهز.';
   $('render').disabled = false;
 });
+// ---------- المشاريع ----------
+let currentId = null;
+
+function collectProject() {
+  return {
+    id: currentId,
+    name: $('name').value || 'فريم',
+    script: $('script').value,
+    code: $('code').value,
+    reply: $('reply').value,
+    template,
+    fps,
+  };
+}
+
+$('saveProject').addEventListener('click', async () => {
+  const p = collectProject();
+  const rec = saveProject(p);
+  currentId = rec.id;
+  const f = $('audio').files[0];
+  if (f) await putAudio(rec.id, f);
+  $('status').textContent = 'اتحفظ المشروع: ' + rec.name;
+  renderProjects();
+});
+
+$('newProject').addEventListener('click', () => {
+  currentId = null;
+  $('name').value = 'فريم'; $('script').value = ''; $('code').value = ''; $('reply').value = '';
+  $('audio').value = ''; modelScenes = null; html = '';
+  $('status').textContent = 'مشروع جديد';
+  refresh(); renderProjects();
+});
+
+function renderProjects() {
+  const list = listProjects();
+  $('projectList').innerHTML = list.length ? list.map(p => `
+    <li data-id="${p.id}">
+      <b style="cursor:pointer" class="open">${p.name}</b>
+      <span style="color:var(--muted);font-size:10.5px">${(p.updatedAt || '').slice(0, 16).replace('T', ' ')} · ${p.template || ''}</span>
+      <span class="t"><button class="chip del" data-id="${p.id}">حذف</button></span>
+    </li>`).join('') : '<li style="color:var(--muted)">مفيش مشاريع محفوظة لسه</li>';
+  $('projectList').querySelectorAll('.open').forEach(el => el.addEventListener('click', async () => {
+    const id = el.closest('li').dataset.id;
+    const p = listProjects().find(x => x.id === id);
+    if (!p) return;
+    currentId = p.id;
+    $('name').value = p.name || 'فريم';
+    $('script').value = p.script || '';
+    $('code').value = p.code || '';
+    $('reply').value = p.reply || '';
+    template = p.template || 'whiteboard';
+    fps = p.fps || 30;
+    document.querySelectorAll('[data-template]').forEach(c => c.classList.toggle('on', c.dataset.template === template));
+    document.querySelectorAll('[data-fps]').forEach(c => c.classList.toggle('on', Number(c.dataset.fps) === fps));
+    modelScenes = null;
+    const audio = await getAudio(p.id);
+    if (audio) {
+      const file = new File([audio], 'voice.m4a', { type: audio.type || 'audio/mpeg' });
+      const dt = new DataTransfer(); dt.items.add(file);
+      $('audio').files = dt.files;
+      $('status').textContent = 'المشروع ' + p.name + ' — الصوت اترجع معاه';
+    } else {
+      $('status').textContent = 'المشروع ' + p.name + ' — مفيش صوت محفوظ، ارفعه تاني';
+    }
+    refresh(); renderProjects();
+  }));
+  $('projectList').querySelectorAll('.del').forEach(el => el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    deleteProject(el.dataset.id);
+    if (currentId === el.dataset.id) currentId = null;
+    renderProjects();
+  }));
+}
+
+// ---------- الفيديوهات ----------
+async function renderVideos() {
+  if (!cfg.owner || !cfg.repo) { $('videoList').innerHTML = '<li style="color:var(--muted)">حدّد owner/repo في إعدادات النشر</li>'; return; }
+  $('videoList').innerHTML = '<li style="color:var(--muted)">بجيب القايمة…</li>';
+  try {
+    const vids = await listVideos({ owner: cfg.owner, repo: cfg.repo, token: cfg.token });
+    $('videoList').innerHTML = vids.length ? vids.map(v => `
+      <li><b>${v.tag.replace('fream-', '')}</b>
+        <span style="color:var(--muted);font-size:10.5px">${(v.date || '').slice(0, 16).replace('T', ' ')} · ${(v.size / 1024 / 1024).toFixed(2)} م.ب</span>
+        <span class="t"><a class="chip" href="${v.url}" download>تحميل</a></span></li>`).join('')
+      : '<li style="color:var(--muted)">مفيش فيديوهات لسه</li>';
+  } catch (e) {
+    $('videoList').innerHTML = `<li style="color:var(--orange)">${e.message}</li>`;
+  }
+}
+$('refreshVideos').addEventListener('click', renderVideos);
+
+renderProjects();
+if (cfg.owner && cfg.repo) renderVideos();
 refresh();
 </script>
 </body>
