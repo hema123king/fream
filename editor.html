@@ -115,9 +115,12 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
         <div style="text-align:center;margin-top:8px"><button class="chip" id="ghCancel">إلغاء</button></div>
         <div id="ghMsg" style="font-size:11px;color:var(--orange);margin-top:6px"></div>
       </div>
+      <pre id="logBox" hidden style="direction:ltr;text-align:left;font-size:10px;max-height:140px;overflow:auto;background:#0F2A43;color:#C9D8E8;border-radius:10px;padding:8px;margin-top:8px;white-space:pre-wrap"></pre>
       <div id="ghDone" hidden style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <span id="ghLine" style="font-size:12px;color:var(--green);font-weight:800"></span>
+        <button class="chip" id="ghTest">اختبار الربط</button>
         <button class="chip" id="ghChange">تغيير</button>
+        <button class="chip" id="ghLog">سجل</button>
       </div>
     </div>
 
@@ -174,13 +177,48 @@ import { scenesFromReply } from './web/modelreply.js';
 import { sceneReport } from './validate.mjs';
 import { saveProject, listProjects, deleteProject, putAudio, getAudio } from './web/store.js';
 import { listVideos } from './web/videos.js';
-import { putJob, dispatch, waitForVideo, putProjectRemote, listProjectsRemote, getProjectRemote, deleteProjectRemote } from './web/github.js';
+import { putJob, dispatch, waitForVideo, putProjectRemote, listProjectsRemote, getProjectRemote, deleteProjectRemote, checkAccess } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
 // the videos live in the public repo releases, so the list works before any token is added
 if (!cfg.repo) cfg.repo = 'fream';
 if (!cfg.owner) cfg.owner = 'hema123king';
 function ghReady() { return !!(cfg.owner && cfg.repo && cfg.token); }
+
+// التفاصيل التقنية بتتحفظ هنا، واللي بيظهر لإبراهيم جملة عربية مفهومة
+const LOG_KEY = 'fream-log';
+function logLine(kind, detail) {
+  try {
+    const list = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+    list.unshift({ at: new Date().toISOString(), kind, detail: String(detail).slice(0, 400) });
+    localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(0, 40)));
+  } catch (e) {}
+}
+function friendly(e) {
+  const m = String((e && e.message) || e || '');
+  if (/\b401\b/.test(m)) return 'التوكن مش مقبول — اعمل توكن جديد من جيت هاب';
+  if (/\b404\b/.test(m)) return 'مش لاقي الريبو أو التوكن مش شايفه — اضغط «اختبار الربط»';
+  if (/\b403\b/.test(m)) return 'جيت هاب رفض الطلب دلوقتي — هستنى شوية وأحاول تاني';
+  if (/\b5\d\d\b|network|Failed to fetch/i.test(m)) return 'جيت هاب مش مستقر دلوقتي — هستنى شوية وأحاول تاني';
+  return 'مقدرتش أبدأ الرندر — هستنى شوية وأحاول تاني';
+}
+
+async function testGh(show) {
+  if (!ghReady()) return null;
+  const res = await checkAccess({ owner: cfg.owner, repo: cfg.repo, token: cfg.token });
+  logLine('check', JSON.stringify(res));
+  let msg, ok = false;
+  if (res.status === 401) msg = 'التوكن مش مقبول — اعمل توكن جديد وحطه هنا';
+  else if (res.repoStatus === 404) msg = 'مش لاقي ' + cfg.owner + '/' + cfg.repo + ' — اتأكد من اسم المستخدم والريبو';
+  else if (!res.repoOk) msg = 'جيت هاب مش راضي يفتح الريبو — جرّب تاني';
+  else if (res.tokenUser && res.tokenUser.toLowerCase() !== cfg.owner.toLowerCase()) msg = 'التوكن بتاع حساب ' + res.tokenUser + ' مش ' + cfg.owner;
+  else if (!res.canPush) msg = 'التوكن مش عنده صلاحية كتابة على الريبو (contents: write)';
+  else { ok = true; msg = 'مربوط بـ ' + cfg.owner + '/' + cfg.repo + ' ✓ — الكتابة شغالة'; }
+  $('ghLine').textContent = msg;
+  $('ghLine').style.color = ok ? 'var(--green)' : 'var(--orange)';
+  if (show) $('ghMsg').textContent = msg;
+  return ok;
+}
 function paintGh() {
   if (ghReady()) {
     $('ghOpen').hidden = true; $('ghForm').hidden = true; $('ghDone').hidden = false;
@@ -201,6 +239,16 @@ $('ghChange').addEventListener('click', () => {
   $('ghUser').value = cfg.owner || ''; $('ghRepo').value = cfg.repo || 'fream'; $('ghToken').value = cfg.token || '';
 });
 $('ghCancel').addEventListener('click', () => { $('ghMsg').textContent = ''; paintGh(); });
+$('ghTest').addEventListener('click', async () => {
+  $('ghLine').textContent = 'بختبر الربط…';
+  await testGh(false);
+});
+$('ghLog').addEventListener('click', () => {
+  const box = $('logBox');
+  const list = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+  box.hidden = !box.hidden;
+  box.textContent = list.length ? list.map(x => x.at.slice(11, 19) + '  ' + x.kind + '  ' + x.detail).join('\n') : 'مفيش أخطاء مسجلة';
+});
 $('ghSave').addEventListener('click', () => {
   const owner = $('ghUser').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
   const repo = ($('ghRepo').value.trim() || 'fream').replace(/^https?:\/\/github\.com\/[^/]+\//, '').replace(/\/$/, '');
@@ -212,6 +260,8 @@ $('ghSave').addEventListener('click', () => {
   paintGh();
   renderVideos();
   loadRemoteProjects();
+  $('ghLine').textContent = 'بختبر الربط…';
+  testGh(false);
 });
 let fps = 30, html = '', template = 'whiteboard';
 let renderClock = null;
@@ -500,11 +550,12 @@ $('render').addEventListener('click', async () => {
   if (f) audioBase64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
   if (cfg.owner && cfg.repo && cfg.token) {
     const id = 'j' + Date.now().toString(36);
+    let job = null;
     try {
       $('phase').textContent = 'بنرفع الـjob على GitHub…';
       const fromModel = !!(modelScenes && modelScenes.length);
       const pasted = $('code').value.trim();
-      const job = pasted ? { html: pasted, title: $('name').value || 'فريم', fps } : {
+      job = pasted ? { html: pasted, title: $('name').value || 'فريم', fps } : {
         scenes: scenes().map(x => ({
           text: x.text,
           title: fromModel ? (x.title || '') : x.text.split(/[.؟!]/)[0].slice(0, 40),
@@ -528,7 +579,31 @@ $('render').addEventListener('click', async () => {
     } catch (e) {
       stopRenderClock();
       $('phase').textContent = '';
-      $('status').textContent = 'فشل: ' + e.message;
+      logLine('render', e && e.message);
+      // a transient failure gets one more try before the user hears about it
+      if (!/\b(401|403|404)\b/.test(String(e && e.message))) {
+        $('status').textContent = 'حصلت مشكلة في البداية — بحاول تاني…';
+        try {
+          const id2 = 'j' + Date.now().toString(36);
+          await putJob({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id: id2, job, audioBase64 });
+          await dispatch({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id: id2, fps });
+          startRenderClock('بيترندر — سيب الصفحة مفتوحة');
+          const url2 = await waitForVideo({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id: id2, onStatus: t => { $('phase').textContent = t; } });
+          stopRenderClock();
+          $('out').innerHTML = `<video src="${url2}" controls playsinline></video>`;
+          $('lastVideo').innerHTML = `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${url2}" download="fream.mp4">تحميل الفيديو (${id2})</a>`;
+          $('status').textContent = 'تم — الفيديو جاهز.';
+          $('phase').textContent = '';
+          renderVideos();
+          $('render').disabled = false;
+          return;
+        } catch (e2) {
+          logLine('render-retry', e2 && e2.message);
+        }
+      }
+      $('status').textContent = friendly(e) + ' — لو المشكلة كررت اضغط «اختبار الربط» في لوحة الربط.';
+      stopRenderClock();
+      $('phase').textContent = '';
     }
     $('render').disabled = false;
     return;
