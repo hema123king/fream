@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فريم — محرر الويب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231A73E8'/%3E%3Cpath d='M26 20l18 12-18 12z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{--blue:#1A73E8;--green:#16A36A;--orange:#F39A32;--ink:#0F2A43;--muted:#5C7893;--bg:#F5F8FC;--line:#E2EAF3;--card:#fff}
 *{box-sizing:border-box}
@@ -175,10 +176,10 @@ import { saveProject, listProjects, deleteProject, putAudio, getAudio } from './
 import { listVideos } from './web/videos.js';
 import { putJob, dispatch, waitForVideo, putProjectRemote, listProjectsRemote, getProjectRemote, deleteProjectRemote } from './web/github.js';
 const $ = (id) => document.getElementById(id);
-// on GitHub Pages there is no server: skip the /compose call and build the scene in the page
-const STATIC_HOST = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
+// the videos live in the public repo releases, so the list works before any token is added
 if (!cfg.repo) cfg.repo = 'fream';
+if (!cfg.owner) cfg.owner = 'hema123king';
 function ghReady() { return !!(cfg.owner && cfg.repo && cfg.token); }
 function paintGh() {
   if (ghReady()) {
@@ -212,7 +213,7 @@ $('ghSave').addEventListener('click', () => {
   renderVideos();
   loadRemoteProjects();
 });
-let fps = 30, html = '', lastBlobUrl = null, template = 'whiteboard';
+let fps = 30, html = '', template = 'whiteboard';
 let renderClock = null;
 function startRenderClock(base) {
   stopRenderClock();
@@ -481,18 +482,8 @@ async function compose() {
     title: $('name').value || 'فريم', fps, template,
     timing: fromModel && s.some(x => x.endMs > 0) ? 'model' : 'audio',
   };
-  if (!STATIC_HOST) {
-    try {
-      const r = await fetch('/compose', {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
-      });
-      if (r.ok) html = (await r.json()).html;
-    } catch (e) { /* no server, fall through */ }
-  }
-  if (!html) {
-    // static hosting: the page composes with the repo's own stylesheet, fonts and engine
-    html = await composeInBrowser({ ...body, base: './' });
-  }
+  // المشهد بيتركّب في الصفحة نفسها من قوالب الريبو وخطوطه ومحرّكه
+  if (!html) html = await composeInBrowser({ ...body, base: './' });
   showPreview(html);
   $('status').textContent = 'المعاينة جاهزة — ' + s.length.toLocaleString('ar-EG') + ' مشهد.';
 }
@@ -542,25 +533,13 @@ $('render').addEventListener('click', async () => {
     $('render').disabled = false;
     return;
   }
-  const r = await fetch('/render', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ html, fps, audioBase64 })
-  });
-  if (!r.ok) {
-    const j = await r.json().catch(() => ({ error: r.statusText }));
-    $('status').textContent = 'فشل الرندر: ' + j.error;
-    $('render').disabled = false;
-    return;
-  }
-  const blob = await r.blob();
-  if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
-  lastBlobUrl = URL.createObjectURL(blob);
-  const frames = r.headers.get('x-frame-count'), dur = r.headers.get('x-duration');
-  $('out').innerHTML = `<video src="${lastBlobUrl}" controls playsinline></video>
-    <div class="stat"><span>فريمات: <b>${frames}</b></span><span>مدة: <b>${Number(dur).toFixed(2)}</b> ث</span>
-    <a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="${lastBlobUrl}" download="fream.mp4">تنزيل</a></div>`;
-  $('status').textContent = 'تم — الفيديو جاهز.';
+  // التصدير مسار واحد بس: GitHub Actions بيرندر بـheadless chrome + ffmpeg ويرجّع MP4.
+  // مفيش رندر على الجهاز، ومفيش سيرفر بتاعنا.
+  stopRenderClock();
   $('render').disabled = false;
+  $('phase').textContent = '';
+  $('status').textContent = 'التصدير محتاج ربط جيت هاب الأول — اضغط «ربط جيت هاب» وحط اسم المستخدم والتوكن.';
+  $('ghBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 // ---------- المشاريع ----------
 let currentId = null;
@@ -719,7 +698,7 @@ $('syncProjects').addEventListener('click', loadRemoteProjects);
 
 renderProjects();
 loadRemoteProjects();
-if (cfg.owner && cfg.repo) renderVideos();
+renderVideos();
 refresh();
 </script>
 </body>
