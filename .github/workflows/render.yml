@@ -57,7 +57,13 @@ jobs:
             const fs=require("fs");
             const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
             const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
-            Promise.all([import("./composer.mjs"), import("./timing.mjs")]).then(([c,t])=>{
+            Promise.all([import("./composer.mjs"), import("./timing.mjs"), import("./validate.mjs")]).then(([c,t,v])=>{
+              if (job.html) {
+                fs.writeFileSync("/tmp/scene.html", job.html);
+                const r=v.sceneReport(job.html);
+                console.log("كود الموديل:", job.html.length, "bytes |", r.message, r.ok ? "" : "| مشاهد نص بس: " + r.scenes.filter(x=>x.textOnly).map(x=>x.index).join(","));
+                return;
+              }
               let scenes=job.scenes;
               if (audio && job.timing !== "model") {
                 console.log("بشغّل محاذاة Whisper…");
