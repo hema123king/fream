@@ -75,17 +75,26 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <button class="chip" data-fps="24">٢٤ فريم/ث</button>
       <button class="chip" data-fps="60">٦٠ فريم/ث</button>
     </div>
-    <details style="margin-top:10px" id="ghDetails">
-      <summary style="font-size:12px;font-weight:800;color:var(--muted);cursor:pointer">ربط GitHub (مرة واحدة)</summary>
-      <label for="repoFull">الريبو</label>
-      <input id="repoFull" type="text" placeholder="hema123king/fream" inputmode="url" autocapitalize="off" autocorrect="off" />
-      <label for="token">التوكن</label>
-      <input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off" />
-      <div class="row" style="margin-top:8px">
-        <button class="btn" id="saveGh" style="flex:1">حفظ الإعدادات</button>
+    <div id="ghBox" style="margin-top:12px">
+      <button class="btn ghost" id="ghOpen" style="width:100%">ربط جيت هاب</button>
+      <div id="ghForm" hidden style="margin-top:8px">
+        <label for="ghUser">اسم المستخدم في GitHub</label>
+        <input id="ghUser" type="text" placeholder="hema123king" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <label for="ghToken">التوكن (بيتحفظ على الجهاز بس)</label>
+        <input id="ghToken" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <label for="ghRepo">الريبو</label>
+        <input id="ghRepo" type="text" value="fream" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="ghSave" style="flex:1">حفظ الربط</button>
+          <button class="chip" id="ghCancel">إلغاء</button>
+        </div>
+        <div id="ghMsg" style="font-size:11px;color:var(--orange);margin-top:6px"></div>
       </div>
-      <div id="ghState" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
-    </details>
+      <div id="ghDone" hidden style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="ghLine" style="font-size:12px;color:var(--green);font-weight:800"></span>
+        <button class="chip" id="ghChange">تغيير</button>
+      </div>
+    </div>
 
     <label for="code">كود المشهد من الموديل (HTML) — لو موجود، بيترندر زي ما هو</label>
     <textarea id="code" placeholder='<div id="root" data-duration="24" ...> ... </div>' style="min-height:110px"></textarea>
@@ -112,6 +121,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
     </div>
     <div id="lastVideo" style="margin-top:10px"></div>
     <div id="status">اكتب السكريبت وبعدها اضغط معاينة.</div>
+    <div id="phase" style="font-size:11px;color:var(--blue);margin-top:4px"></div>
   </section>
   <section class="card" id="projectsCard">
     <h2>المشاريع</h2>
@@ -138,34 +148,54 @@ import { saveProject, listProjects, deleteProject, putAudio, getAudio } from './
 import { listVideos } from './web/videos.js';
 import { putJob, dispatch, waitForVideo } from './web/github.js';
 const $ = (id) => document.getElementById(id);
+// on GitHub Pages there is no server: skip the /compose call and build the scene in the page
+const STATIC_HOST = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
-if (cfg.owner && cfg.repo) $('repoFull').value = cfg.owner + '/' + cfg.repo;
-if (cfg.token) $('token').value = cfg.token;
+if (!cfg.repo) cfg.repo = 'fream';
 function ghReady() { return !!(cfg.owner && cfg.repo && cfg.token); }
-function showGhState() {
-  $('ghState').textContent = ghReady()
-    ? 'مربوط بـ ' + cfg.owner + '/' + cfg.repo + ' — التصدير بيشتغل على GitHub Actions'
-    : 'لسه مش مربوط: حط اسم الريبو والتوكن واضغط حفظ';
-}
-showGhState();
-$('saveGh').addEventListener('click', () => {
-  const full = $('repoFull').value.trim().replace('https://github.com/', '').replace(/\/$/, '');
-  const parts = full.split('/').filter(Boolean);
-  const token = $('token').value.trim();
-  if (parts.length < 2 || !token) {
-    $('ghState').textContent = 'اكتب الريبو بالشكل owner/repo والتوكن';
-    return;
+function paintGh() {
+  if (ghReady()) {
+    $('ghOpen').hidden = true; $('ghForm').hidden = true; $('ghDone').hidden = false;
+    $('ghLine').textContent = 'مربوط بـ ' + cfg.owner + '/' + cfg.repo + ' ✓';
+  } else {
+    $('ghOpen').hidden = false; $('ghDone').hidden = true; $('ghForm').hidden = true;
+    $('ghUser').value = cfg.owner || '';
+    $('ghRepo').value = cfg.repo || 'fream';
+    $('ghToken').value = '';
   }
-  cfg.owner = parts[0]; cfg.repo = parts[1]; cfg.token = token;
+}
+$('ghOpen').addEventListener('click', () => {
+  $('ghForm').hidden = false; $('ghOpen').hidden = true; $('ghDone').hidden = true;
+  $('ghUser').value = cfg.owner || ''; $('ghRepo').value = cfg.repo || 'fream'; $('ghToken').value = cfg.token || '';
+});
+$('ghChange').addEventListener('click', () => {
+  $('ghForm').hidden = false; $('ghDone').hidden = true; $('ghOpen').hidden = true;
+  $('ghUser').value = cfg.owner || ''; $('ghRepo').value = cfg.repo || 'fream'; $('ghToken').value = cfg.token || '';
+});
+$('ghCancel').addEventListener('click', () => { $('ghMsg').textContent = ''; paintGh(); });
+$('ghSave').addEventListener('click', () => {
+  const owner = $('ghUser').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+  const repo = ($('ghRepo').value.trim() || 'fream').replace(/^https?:\/\/github\.com\/[^/]+\//, '').replace(/\/$/, '');
+  const token = $('ghToken').value.trim();
+  if (!owner || !token) { $('ghMsg').textContent = 'اكتب اسم المستخدم والتوكن'; return; }
+  cfg.owner = owner; cfg.repo = repo; cfg.token = token;
   localStorage.setItem('fream-gh', JSON.stringify(cfg));
-  showGhState();
+  $('ghMsg').textContent = '';
+  paintGh();
   renderVideos();
 });
-$('repoFull').addEventListener('input', () => {
-  const parts = $('repoFull').value.trim().replace('https://github.com/', '').split('/');
-  if (parts.length >= 2) { cfg.owner = parts[0]; cfg.repo = parts[1]; localStorage.setItem('fream-gh', JSON.stringify(cfg)); showGhState(); }
-});
 let fps = 30, html = '', lastBlobUrl = null, template = 'whiteboard';
+let renderClock = null;
+function startRenderClock(base) {
+  stopRenderClock();
+  const t0 = Date.now();
+  const tick = () => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    $('status').textContent = base + ' · ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  };
+  tick(); renderClock = setInterval(tick, 1000);
+}
+function stopRenderClock() { if (renderClock) clearInterval(renderClock); renderClock = null; }
 const tplBox = document.getElementById('templates');
 tplBox.innerHTML = TEMPLATES.map(t =>
   `<button class="chip${t.id === 'whiteboard' ? ' on' : ''}" data-template="${t.id}">${t.name}</button>`).join('');
@@ -268,13 +298,15 @@ async function compose() {
     title: $('name').value || 'فريم', fps, template,
     timing: fromModel && s.some(x => x.endMs > 0) ? 'model' : 'audio',
   };
-  try {
-    const r = await fetch('/compose', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
-    });
-    if (!r.ok) throw new Error('no server');
-    html = (await r.json()).html;
-  } catch (e) {
+  if (!STATIC_HOST) {
+    try {
+      const r = await fetch('/compose', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (r.ok) html = (await r.json()).html;
+    } catch (e) { /* no server, fall through */ }
+  }
+  if (!html) {
     // static hosting: the page composes with the repo's own stylesheet, fonts and engine
     html = await composeInBrowser({ ...body, base: './' });
   }
@@ -292,14 +324,14 @@ $('render').addEventListener('click', async () => {
   if (!html) await compose();
   if (!html) return;
   $('render').disabled = true;
-  $('status').textContent = 'بيرندر على GitHub… (فيديو ٤٠ ثانية ≈ ٢-٣ دقايق). سيب الصفحة مفتوحة.';
+  $('phase').textContent = 'بنجهّز الملفات…';
   let audioBase64 = null;
   const f = $('audio').files[0];
   if (f) audioBase64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
   if (cfg.owner && cfg.repo && cfg.token) {
     const id = 'j' + Date.now().toString(36);
     try {
-      $('status').textContent = 'بنرفع الـjob على GitHub…';
+      $('phase').textContent = 'بنرفع الـjob على GitHub…';
       const fromModel = !!(modelScenes && modelScenes.length);
       const pasted = $('code').value.trim();
       const job = pasted ? { html: pasted, title: $('name').value || 'فريم', fps } : {
@@ -313,13 +345,19 @@ $('render').addEventListener('click', async () => {
       };
       await putJob({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, job, audioBase64 });
       await dispatch({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, fps });
-      const url = await waitForVideo({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, onStatus: t => { $('status').textContent = t; } });
+      startRenderClock('بيترندر — سيب الصفحة مفتوحة');
+      $('phase').textContent = 'الـjob ' + id + ' اترفع';
+      const url = await waitForVideo({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, onStatus: t => { $('phase').textContent = t; } });
+      stopRenderClock();
       $('out').innerHTML = `<video src="${url}" controls playsinline></video>
         <div class="stat"><a class="btn ghost" style="text-decoration:none" href="${url}" download="fream.mp4">تنزيل MP4</a></div>`;
       $('lastVideo').innerHTML = `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${url}" download="fream.mp4">تحميل الفيديو (${id})</a>`;
-      $('status').textContent = 'تم — الفيديو جاهز.';
+      $('status').textContent = 'تم — الفيديو جاهز. تحت تقدر تشغله أو تنزّله.';
+      $('phase').textContent = '';
       renderVideos();
     } catch (e) {
+      stopRenderClock();
+      $('phase').textContent = '';
       $('status').textContent = 'فشل: ' + e.message;
     }
     $('render').disabled = false;
