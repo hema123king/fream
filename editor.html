@@ -61,6 +61,10 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <input id="token" type="password" placeholder="fine-grained token (Actions: write, Contents: write)" style="margin-top:6px" />
       <div style="font-size:10.5px;color:var(--muted);margin-top:4px">بيتخزن على جهازك بس (localStorage).</div>
     </details>
+    <label for="code">كود المشهد من الموديل (HTML) — لو موجود، بيترندر زي ما هو</label>
+    <textarea id="code" placeholder="&lt;div id=&quot;root&quot; data-duration=&quot;24&quot; ...&gt; ... &lt;/div&gt;" style="min-height:110px"></textarea>
+    <div id="codeState" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+
     <label for="reply">رد الموديل (JSON) — لو موجود، الاسم والتوقيت بييجوا منه</label>
     <textarea id="reply" placeholder='[{"name":"المقدمة","caption":"بتفتكر كل حاجة؟","start":0,"end":4.74}]' style="min-height:90px"></textarea>
     <div class="row" style="margin-top:6px">
@@ -90,6 +94,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
 <script type="module">
 import { composeInBrowser, TEMPLATES } from './web/compose.js';
 import { scenesFromReply } from './web/modelreply.js';
+import { sceneReport } from './validate.mjs';
 import { putJob, dispatch, waitForVideo } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
@@ -145,6 +150,16 @@ function refresh() {
 }
 $('script').addEventListener('input', () => { modelScenes = null; $('replyState').textContent = ''; refresh(); });
 
+$('code').addEventListener('input', () => {
+  const html = $('code').value.trim();
+  if (!html) { $('codeState').textContent = ''; return; }
+  const r = sceneReport(html);
+  $('codeState').textContent = r.ok
+    ? `الكود فيه ${r.scenes.length} مشهد، كلهم فيهم رسم`
+    : `تنبيه: ${r.message} (${r.scenes.filter(x => x.textOnly).map(x => x.index).join(', ')})`;
+  $('codeState').style.color = r.ok ? 'var(--green)' : 'var(--orange)';
+});
+
 $('useReply').addEventListener('click', () => {
   const parsed = scenesFromReply($('reply').value);
   if (!parsed) { $('replyState').textContent = 'مفيش JSON صالح فيه name/caption/start/end'; modelScenes = null; refresh(); return; }
@@ -168,6 +183,15 @@ document.querySelectorAll('[data-fps]').forEach(b => b.addEventListener('click',
 }));
 
 async function compose() {
+  const pasted = $('code').value.trim();
+  if (pasted) {
+    html = pasted;
+    $('preview').srcdoc = html;
+    $('preview').onload = () => { try { $('preview').contentWindow.fream.seek(1.2); } catch (e) {} };
+    const r = sceneReport(html);
+    $('status').textContent = r.ok ? 'المعاينة من كود الموديل — ' + r.scenes.length + ' مشهد' : 'تنبيه: ' + r.message;
+    return;
+  }
   const s = scenes();
   if (!s.length) return;
   $('status').textContent = 'بنجهّز المشاهد…';
@@ -214,7 +238,8 @@ $('render').addEventListener('click', async () => {
     try {
       $('status').textContent = 'بنرفع الـjob على GitHub…';
       const fromModel = !!(modelScenes && modelScenes.length);
-      const job = {
+      const pasted = $('code').value.trim();
+      const job = pasted ? { html: pasted, title: $('name').value || 'فريم', fps } : {
         scenes: scenes().map(x => ({
           text: x.text,
           title: fromModel ? (x.title || '') : x.text.split(/[.؟!]/)[0].slice(0, 40),
