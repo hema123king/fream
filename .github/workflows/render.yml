@@ -22,7 +22,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg chromium || sudo apt-get install -y chromium-browser
           npm install --omit=dev puppeteer-core@23
-          python3 -m pip install --quiet faster-whisper
+          python3 -m pip install --quiet 'faster-whisper==1.2.1' 'av==17.1.0' 'ctranslate2==4.9.5'
 
       - name: whisper alignment
         if: ${{ hashFiles(format('jobs/{0}.m4a', github.event.client_payload.job || inputs.job)) != '' }}
