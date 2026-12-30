@@ -22,6 +22,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg chromium || sudo apt-get install -y chromium-browser
           npm install --omit=dev puppeteer-core@23
+          python3 -m pip install --quiet faster-whisper
+
+      - name: whisper alignment
+        if: ${{ hashFiles(format('jobs/{0}.m4a', github.event.client_payload.job || inputs.job)) != '' }}
+        env:
+          JOB: ${{ github.event.client_payload.job || inputs.job }}
+        run: |
+          python3 align.py "jobs/${JOB}.m4a" "jobs/${JOB}.json" --model base --out /tmp/aligned.json
+          node -e '
+            const fs=require("fs");
+            const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
+            const a=JSON.parse(fs.readFileSync("/tmp/aligned.json","utf8"));
+            if (job.timing === "model") { console.log("الموديل حدّد التوقيت: مش هنغيّره"); process.exit(0); }
+            if (a.confidence >= 0.5) {
+              job.scenes = a.scenes; job.timing = "aligned";
+              fs.writeFileSync(`jobs/${process.env.JOB}.json`, JSON.stringify(job,null,1));
+              console.log("محاذاة ناجحة:", a.confidence, "|", a.scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
+            } else {
+              console.log("محاذاة ضعيفة:", a.confidence, "— هنرجع للتقدير من الصوت");
+            }
+          '
 
       - name: compose + render
         id: job
@@ -38,8 +59,11 @@ jobs:
             const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
             Promise.all([import("./composer.mjs"), import("./timing.mjs")]).then(([c,t])=>{
               let scenes=job.scenes;
-              if (job.timing === "model") {
-                console.log("التوقيت من رد الموديل:", scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
+              if (audio && job.timing !== "model") {
+                console.log("بشغّل محاذاة Whisper…");
+              }
+              if (job.timing === "aligned" || job.timing === "model") {
+                console.log("التوقيت محدد مسبقًا (" + job.timing + "):", scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
               } else if (audio) {
                 const timed=t.timeScenesFromAudio(scenes, audio);
                 scenes=timed.scenes;
