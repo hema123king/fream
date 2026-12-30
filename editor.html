@@ -61,6 +61,8 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <input id="token" type="password" placeholder="fine-grained token (Actions: write, Contents: write)" style="margin-top:6px" />
       <div style="font-size:10.5px;color:var(--muted);margin-top:4px">بيتخزن على جهازك بس (localStorage).</div>
     </details>
+    <label>القالب</label>
+    <div class="row" id="templates"></div>
     <label for="audio">٢ — الصوت (اختياري)</label>
     <input id="audio" type="file" accept="audio/*" />
     <div class="stat"><span>المشاهد: <b id="nscenes">٠</b></span><span>المدة: <b id="dur">٠</b> ثانية</span></div>
@@ -78,7 +80,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
   </section>
 </main>
 <script type="module">
-import { composeInBrowser } from './web/compose.js';
+import { composeInBrowser, TEMPLATES } from './web/compose.js';
 import { putJob, dispatch, waitForVideo } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
@@ -86,7 +88,15 @@ for (const k of ['owner', 'repo', 'token']) if (cfg[k]) $(k).value = cfg[k];
 for (const k of ['owner', 'repo', 'token']) $(k).addEventListener('input', () => {
   cfg[k] = $(k).value.trim(); localStorage.setItem('fream-gh', JSON.stringify(cfg));
 });
-let fps = 30, html = '', lastBlobUrl = null;
+let fps = 30, html = '', lastBlobUrl = null, template = 'whiteboard';
+const tplBox = document.getElementById('templates');
+tplBox.innerHTML = TEMPLATES.map(t =>
+  `<button class="chip${t.id === 'whiteboard' ? ' on' : ''}" data-template="${t.id}">${t.name}</button>`).join('');
+tplBox.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-template]'); if (!b) return;
+  tplBox.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  b.classList.add('on'); template = b.dataset.template; html = ''; refresh();
+});
 
 function splitScript(text) {
   const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
@@ -126,7 +136,7 @@ async function compose() {
   const s = scenes();
   if (!s.length) return;
   $('status').textContent = 'بنجهّز المشاهد…';
-  const body = { scenes: s.map(x => ({ ...x, title: x.text.split(/[.؟!]/)[0].slice(0, 40) })), title: $('name').value || 'فريم', fps };
+  const body = { scenes: s.map(x => ({ ...x, title: x.text.split(/[.؟!]/)[0].slice(0, 40) })), title: $('name').value || 'فريم', fps, template };
   try {
     const r = await fetch('/compose', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
@@ -159,7 +169,7 @@ $('render').addEventListener('click', async () => {
     const id = 'j' + Date.now().toString(36);
     try {
       $('status').textContent = 'بنرفع الـjob على GitHub…';
-      await putJob({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, job: { scenes: scenes().map(x => ({ ...x, title: x.text.split(/[.؟!]/)[0].slice(0, 40) })), title: $('name').value || 'فريم', fps }, audioBase64 });
+      await putJob({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, job: { scenes: scenes().map(x => ({ ...x, title: x.text.split(/[.؟!]/)[0].slice(0, 40) })), title: $('name').value || 'فريم', fps, template }, audioBase64 });
       await dispatch({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, fps });
       const url = await waitForVideo({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, onStatus: t => { $('status').textContent = t; } });
       $('out').innerHTML = `<video src="${url}" controls playsinline></video>
