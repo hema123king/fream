@@ -1,0 +1,4 @@
+node_modules/
+out/
+jobs/*.json
+jobs/*.m4a
