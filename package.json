@@ -1,0 +1,7 @@
+{
+  "name": "fream-render",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": { "puppeteer-core": "^23.0.0" }
+}
