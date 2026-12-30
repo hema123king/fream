@@ -75,21 +75,24 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <button class="chip" data-fps="24">٢٤ فريم/ث</button>
       <button class="chip" data-fps="60">٦٠ فريم/ث</button>
     </div>
-    <details style="margin-top:10px">
-      <summary style="font-size:11.5px;font-weight:800;color:var(--muted);cursor:pointer">إعدادات النشر (GitHub)</summary>
+    <details style="margin-top:10px" id="ghDetails">
+      <summary style="font-size:12px;font-weight:800;color:var(--muted);cursor:pointer">ربط GitHub (مرة واحدة)</summary>
+      <label for="repoFull">الريبو</label>
+      <input id="repoFull" type="text" placeholder="hema123king/fream" inputmode="url" autocapitalize="off" autocorrect="off" />
+      <label for="token">التوكن</label>
+      <input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off" />
       <div class="row" style="margin-top:8px">
-        <input id="owner" type="text" placeholder="owner" style="flex:1" />
-        <input id="repo" type="text" placeholder="repo" style="flex:1" />
+        <button class="btn" id="saveGh" style="flex:1">حفظ الإعدادات</button>
       </div>
-      <input id="token" type="password" placeholder="fine-grained token (Actions: write, Contents: write)" style="margin-top:6px" />
-      <div style="font-size:10.5px;color:var(--muted);margin-top:4px">بيتخزن على جهازك بس (localStorage).</div>
+      <div id="ghState" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
     </details>
+
     <label for="code">كود المشهد من الموديل (HTML) — لو موجود، بيترندر زي ما هو</label>
-    <textarea id="code" placeholder="&lt;div id=&quot;root&quot; data-duration=&quot;24&quot; ...&gt; ... &lt;/div&gt;" style="min-height:110px"></textarea>
+    <textarea id="code" placeholder='<div id="root" data-duration="24" ...> ... </div>' style="min-height:110px"></textarea>
     <div id="codeState" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
 
     <label for="reply">رد الموديل (JSON) — لو موجود، الاسم والتوقيت بييجوا منه</label>
-    <textarea id="reply" placeholder='[{"name":"المقدمة","caption":"بتفتكر كل حاجة؟","start":0,"end":4.74}]' style="min-height:90px"></textarea>
+    <textarea id="reply" placeholder='[{"name":"المقدمة","caption":"...","start":0,"end":4.74}]' style="min-height:90px"></textarea>
     <div class="row" style="margin-top:6px">
       <button class="chip" id="useReply">استخدم رد الموديل</button>
       <button class="chip" id="clearReply">امسحه وارجع للسكريبت</button>
@@ -98,6 +101,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
 
     <label>القالب</label>
     <div class="row" id="templates"></div>
+
     <label for="audio">٢ — الصوت (اختياري)</label>
     <input id="audio" type="file" accept="audio/*" />
     <div class="stat"><span>المشاهد: <b id="nscenes">٠</b></span><span>المدة: <b id="dur">٠</b> ثانية</span></div>
@@ -106,6 +110,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <button class="btn ghost" id="compose">٣ — معاينة</button>
       <button class="btn" id="render">٤ — تصدير MP4</button>
     </div>
+    <div id="lastVideo" style="margin-top:10px"></div>
     <div id="status">اكتب السكريبت وبعدها اضغط معاينة.</div>
   </section>
   <section class="card" id="projectsCard">
@@ -134,9 +139,31 @@ import { listVideos } from './web/videos.js';
 import { putJob, dispatch, waitForVideo } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
-for (const k of ['owner', 'repo', 'token']) if (cfg[k]) $(k).value = cfg[k];
-for (const k of ['owner', 'repo', 'token']) $(k).addEventListener('input', () => {
-  cfg[k] = $(k).value.trim(); localStorage.setItem('fream-gh', JSON.stringify(cfg));
+if (cfg.owner && cfg.repo) $('repoFull').value = cfg.owner + '/' + cfg.repo;
+if (cfg.token) $('token').value = cfg.token;
+function ghReady() { return !!(cfg.owner && cfg.repo && cfg.token); }
+function showGhState() {
+  $('ghState').textContent = ghReady()
+    ? 'مربوط بـ ' + cfg.owner + '/' + cfg.repo + ' — التصدير بيشتغل على GitHub Actions'
+    : 'لسه مش مربوط: حط اسم الريبو والتوكن واضغط حفظ';
+}
+showGhState();
+$('saveGh').addEventListener('click', () => {
+  const full = $('repoFull').value.trim().replace('https://github.com/', '').replace(/\/$/, '');
+  const parts = full.split('/').filter(Boolean);
+  const token = $('token').value.trim();
+  if (parts.length < 2 || !token) {
+    $('ghState').textContent = 'اكتب الريبو بالشكل owner/repo والتوكن';
+    return;
+  }
+  cfg.owner = parts[0]; cfg.repo = parts[1]; cfg.token = token;
+  localStorage.setItem('fream-gh', JSON.stringify(cfg));
+  showGhState();
+  renderVideos();
+});
+$('repoFull').addEventListener('input', () => {
+  const parts = $('repoFull').value.trim().replace('https://github.com/', '').split('/');
+  if (parts.length >= 2) { cfg.owner = parts[0]; cfg.repo = parts[1]; localStorage.setItem('fream-gh', JSON.stringify(cfg)); showGhState(); }
 });
 let fps = 30, html = '', lastBlobUrl = null, template = 'whiteboard';
 const tplBox = document.getElementById('templates');
@@ -265,7 +292,7 @@ $('render').addEventListener('click', async () => {
   if (!html) await compose();
   if (!html) return;
   $('render').disabled = true;
-  $('status').textContent = 'بيرندر على السيرفر… (الفيديو ٤٠ ثانية بياخد ~٢ دقيقة)';
+  $('status').textContent = 'بيرندر على GitHub… (فيديو ٤٠ ثانية ≈ ٢-٣ دقايق). سيب الصفحة مفتوحة.';
   let audioBase64 = null;
   const f = $('audio').files[0];
   if (f) audioBase64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
@@ -289,7 +316,9 @@ $('render').addEventListener('click', async () => {
       const url = await waitForVideo({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, onStatus: t => { $('status').textContent = t; } });
       $('out').innerHTML = `<video src="${url}" controls playsinline></video>
         <div class="stat"><a class="btn ghost" style="text-decoration:none" href="${url}" download="fream.mp4">تنزيل MP4</a></div>`;
-      $('status').textContent = 'تم — الفيديو جاهز على GitHub.';
+      $('lastVideo').innerHTML = `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${url}" download="fream.mp4">تحميل الفيديو (${id})</a>`;
+      $('status').textContent = 'تم — الفيديو جاهز.';
+      renderVideos();
     } catch (e) {
       $('status').textContent = 'فشل: ' + e.message;
     }
