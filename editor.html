@@ -607,6 +607,7 @@ function renderProjects() {
     e.stopPropagation();
     const id = el.dataset.id;
     deleteProject(id);
+    remoteProjects = remoteProjects.filter(r => r.id !== id);
     if (currentId === id) currentId = null;
     if (ghReady()) {
       try { await deleteProjectRemote({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id }); }
