@@ -38,7 +38,7 @@ jobs:
             const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
             Promise.all([import("./composer.mjs"), import("./timing.mjs")]).then(([c,t])=>{
               let scenes=job.scenes;
-              if (job.timing === 'model') {
+              if (job.timing === "model") {
                 console.log("التوقيت من رد الموديل:", scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
               } else if (audio) {
                 const timed=t.timeScenesFromAudio(scenes, audio);
