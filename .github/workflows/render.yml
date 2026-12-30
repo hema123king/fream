@@ -35,10 +35,19 @@ jobs:
           node -e '
             const fs=require("fs");
             const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
-            import("./composer.mjs").then(m=>{
-              const html=m.composeSceneHtml(job);
+            const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
+            Promise.all([import("./composer.mjs"), import("./timing.mjs")]).then(([c,t])=>{
+              let scenes=job.scenes;
+              if (audio) {
+                const timed=t.timeScenesFromAudio(scenes, audio);
+                scenes=timed.scenes;
+                console.log("التوقيت من الصوت:", scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
+              } else {
+                console.log("مفيش صوت: التوقيت تقديري");
+              }
+              const html=c.composeSceneHtml({...job, scenes});
               fs.writeFileSync("/tmp/scene.html", html);
-              console.log("composed", html.length, "bytes,", job.scenes.length, "scenes");
+              console.log("composed", html.length, "bytes,", scenes.length, "scenes");
             });
           '
           node -e '
