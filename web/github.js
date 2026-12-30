@@ -66,3 +66,58 @@ export async function waitForVideo({ owner, repo, token, id, onStatus = () => {}
   }
   throw new Error('الرندر خد وقت أطول من المتوقع');
 }
+
+/* ---------- المشاريع: نفس المشروع في التطبيق وعلى المتصفح ----------
+ * المشروع بيتحفظ في الريبو نفسه (مجلد projects/) بالتوكن بتاع المستخدم،
+ * فأي جهاز بيفتح المنصة بيشوف نفس المشاريع. الصوت بيفضل على الجهاز.
+ */
+const P = 'projects';
+
+const b64enc = (s) => btoa(unescape(encodeURIComponent(s)));
+const b64dec = (s) => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ''))));
+
+async function contentsUrl(owner, repo, path) {
+  return `${API}/repos/${owner}/${repo}/contents/${path}`;
+}
+
+export async function putProjectRemote({ owner, repo, token, project }) {
+  const path = `${P}/${project.id}.json`;
+  const body = { message: 'project ' + project.id, content: b64enc(JSON.stringify(project, null, 1)) };
+  const cur = await fetch(await contentsUrl(owner, repo, path), { headers: headers(token) });
+  if (cur.ok) {
+    const j = await cur.json();
+    if (j && j.sha) body.sha = j.sha;
+  }
+  const r = await fetch(await contentsUrl(owner, repo, path), { method: 'PUT', headers: headers(token), body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('رفع المشروع فشل: ' + r.status);
+  return true;
+}
+
+export async function listProjectsRemote({ owner, repo, token }) {
+  const r = await fetch(await contentsUrl(owner, repo, P), { headers: headers(token) });
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error('قايمة مشاريع جيت هاب فشلت: ' + r.status);
+  const items = await r.json();
+  return (Array.isArray(items) ? items : [])
+    .filter(f => f.name && f.name.endsWith('.json'))
+    .map(f => ({ id: f.name.replace(/\.json$/, ''), sha: f.sha, remote: true }));
+}
+
+export async function getProjectRemote({ owner, repo, token, id }) {
+  const r = await fetch(await contentsUrl(owner, repo, `${P}/${id}.json`), { headers: headers(token) });
+  if (!r.ok) throw new Error('مشروع جيت هاب مش موجود: ' + r.status);
+  const j = await r.json();
+  return JSON.parse(b64dec(j.content));
+}
+
+export async function deleteProjectRemote({ owner, repo, token, id }) {
+  const path = `${P}/${id}.json`;
+  const cur = await fetch(await contentsUrl(owner, repo, path), { headers: headers(token) });
+  if (!cur.ok) return false;
+  const j = await cur.json();
+  const r = await fetch(await contentsUrl(owner, repo, path), {
+    method: 'DELETE', headers: headers(token),
+    body: JSON.stringify({ message: 'delete project ' + id, sha: j.sha }),
+  });
+  return r.ok;
+}
