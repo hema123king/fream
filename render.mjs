@@ -67,7 +67,7 @@ export async function renderVideo({ html, audioPath = null, fps = 30, width = 10
       '-r', String(fps), '-movflags', '+faststart');
     if (audioPath) args.push('-c:a', 'aac', '-b:a', '128k', '-shortest');
     args.push(outFile);
-    const ff = spawn('/opt/instinct/media/bin/ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
+    const ff = spawn(process.env.FFMPEG || 'ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
     let ffErr = '';
     ff.stderr.on('data', d => { ffErr += d.toString(); });
     const done = new Promise((res, rej) => {
