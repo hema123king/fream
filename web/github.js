@@ -36,13 +36,22 @@ export async function dispatch({ owner, repo, token, id, fps }) {
 /** Waits for the run of this job to finish, then returns the MP4 url. */
 export async function waitForVideo({ owner, repo, token, id, onStatus = () => {}, timeoutMs = 8 * 60 * 1000 }) {
   const started = Date.now();
+  // only runs created from now on belong to this job; an older finished run would look "done" instantly
+  const since = started - 60 * 1000;
+  let runId = null;
   while (Date.now() - started < timeoutMs) {
     await new Promise(r => setTimeout(r, 5000));
-    const runs = await fetch(`${API}/repos/${owner}/${repo}/actions/runs?event=repository_dispatch&per_page=10`,
+    const runs = await fetch(`${API}/repos/${owner}/${repo}/actions/runs?event=repository_dispatch&per_page=15`,
       { headers: headers(token) }).then(r => r.json());
-    const run = (runs.workflow_runs || []).find(r => (r.name || '') === 'render');
+    const all = (runs.workflow_runs || []).filter(r => (r.name || '') === 'render');
+    let run = runId ? all.find(r => r.id === runId) : null;
+    if (!run) {
+      run = all.find(r => ((r.display_title || '').includes(id))) ||
+        all.find(r => new Date(r.created_at).getTime() >= since);
+    }
     if (run) {
-      onStatus(run.status === 'completed' ? 'خلص: ' + run.conclusion : 'بيرندر…');
+      runId = run.id;
+      onStatus(run.status === 'completed' ? 'خلص: ' + run.conclusion : 'بيرندر… (run ' + run.id + ')');
       if (run.status === 'completed') {
         if (run.conclusion !== 'success') throw new Error('الرندر فشل: ' + run.conclusion);
         const rel = await fetch(`${API}/repos/${owner}/${repo}/releases/tags/fream-${id}`,
