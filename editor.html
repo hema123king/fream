@@ -7,6 +7,7 @@
 <style>
 :root{--blue:#1A73E8;--green:#16A36A;--orange:#F39A32;--ink:#0F2A43;--muted:#5C7893;--bg:#F5F8FC;--line:#E2EAF3;--card:#fff}
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Cairo",system-ui,sans-serif;overflow-x:hidden}
 img,svg,video{max-width:100%}
 header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--line)}
@@ -50,7 +51,10 @@ textarea{min-height:140px}
 .scenes li{display:flex;gap:8px;align-items:center;font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
 .scenes b{color:var(--blue)}
 .scenes span.t{margin-inline-start:auto;color:var(--muted);font-variant-numeric:tabular-nums}
-#preview{width:100%;aspect-ratio:9/16;border:1px solid var(--line);border-radius:14px;background:#fff}
+#preview{width:100%;aspect-ratio:9/16;border:1px solid var(--line);border-radius:14px;background:#fff;display:none}
+#preview.on{display:block}
+#previewHint{border:1px dashed var(--line);border-radius:14px;background:#FBFDFF;padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
+#previewHint b{color:var(--ink);display:block;font-size:13px;margin-bottom:4px}
 #status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
 video{width:100%;border-radius:12px;margin-top:10px;background:#000}
 .stat{display:flex;gap:10px;margin-top:8px;font-size:11px;color:var(--muted)}
@@ -84,9 +88,9 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
         <input id="ghToken" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off" spellcheck="false" />
         <label for="ghRepo">الريبو</label>
         <input id="ghRepo" type="text" value="fream" autocapitalize="off" autocorrect="off" spellcheck="false" />
-        <div class="row" style="margin-top:10px">
-          <button class="btn" id="ghSave" style="flex:1">حفظ الربط</button>
-          <button class="chip" id="ghCancel">إلغاء</button>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap">
+          <button class="btn" id="ghSave" style="flex:1 1 140px">حفظ الربط</button>
+          <button class="chip" id="ghCancel" style="flex:0 0 auto">إلغاء</button>
         </div>
         <div id="ghMsg" style="font-size:11px;color:var(--orange);margin-top:6px"></div>
       </div>
@@ -133,6 +137,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
   </section>
   <section class="card previewCard">
     <h2>المعاينة</h2>
+    <div id="previewHint"><b>المعاينة هتظهر هنا</b>اكتب السكريبت واضغط «معاينة» — المشاهد بتترسم في الصفحة على طول.</div>
     <iframe id="preview" title="معاينة المشهد"></iframe>
     <div id="out"></div>
     <h2 style="margin-top:14px">الفيديوهات اللي اتعملت</h2>
@@ -204,6 +209,13 @@ tplBox.addEventListener('click', (e) => {
   tplBox.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
   b.classList.add('on'); template = b.dataset.template; html = ''; refresh();
 });
+
+function showPreview(markup) {
+  $('previewHint').hidden = true;
+  $('preview').classList.add('on');
+  $('preview').srcdoc = markup;
+  $('preview').onload = () => { try { $('preview').contentWindow.fream.seek(1.2); } catch (e) {} };
+}
 
 function splitScript(text) {
   const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
@@ -279,8 +291,7 @@ async function compose() {
   const pasted = $('code').value.trim();
   if (pasted) {
     html = pasted;
-    $('preview').srcdoc = html;
-    $('preview').onload = () => { try { $('preview').contentWindow.fream.seek(1.2); } catch (e) {} };
+    showPreview(html);
     const r = sceneReport(html);
     $('status').textContent = r.ok ? 'المعاينة من كود الموديل — ' + r.scenes.length + ' مشهد' : 'تنبيه: ' + r.message;
     return;
