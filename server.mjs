@@ -30,6 +30,7 @@ const server = http.createServer(async (req, res) => {
         const html = composeSceneHtml({
           scenes: b.scenes, title: b.title || 'فريم',
           fps: b.fps || 30, width: b.width || 1080, height: b.height || 1920,
+          template: b.template || 'whiteboard',
         });
         json(res, 200, { html });
       } catch (e) { json(res, 400, { error: e.message || String(e) }); }
