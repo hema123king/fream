@@ -75,6 +75,19 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
 فالمخ بيفضل صاحي، وفي نفس الوقت الجسم بيطلع مستقبلات أكتر.
 عشان كده كوباية تانية بتعمل تأثير أقل من الأولى."></textarea>
     <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="genPrompt" style="flex:1">ولّد البرومبت</button>
+    </div>
+    <div id="promptBox" hidden style="margin-top:10px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">حط النص ده في موديلك، وارجع الصق الكود في «كود المشهد» أو الـJSON في «رد الموديل».</div>
+      <textarea id="promptText" readonly style="min-height:170px;font-size:12px;line-height:1.7"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="copyPrompt" style="flex:1">انسخ البرومبت</button>
+        <button class="chip" id="closePrompt">اقفل</button>
+      </div>
+      <div id="promptState" style="font-size:11px;color:var(--green);margin-top:6px"></div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
       <button class="chip on" data-fps="30">٣٠ فريم/ث</button>
       <button class="chip" data-fps="24">٢٤ فريم/ث</button>
       <button class="chip" data-fps="60">٦٠ فريم/ث</button>
@@ -219,6 +232,74 @@ tplBox.addEventListener('click', (e) => {
   tplBox.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
   b.classList.add('on'); template = b.dataset.template; html = ''; refresh();
 });
+
+let masterPrompt = '';
+async function loadMaster() {
+  if (masterPrompt) return masterPrompt;
+  const r = await fetch('./MASTER-PROMPT.md', { cache: 'no-store' });
+  if (!r.ok) throw new Error('الماستر برومبت مش موجود (' + r.status + ')');
+  masterPrompt = await r.text();
+  return masterPrompt;
+}
+
+function buildPrompt(master) {
+  const s = scenes();
+  const total = s.length ? Math.max(...s.map(x => x.endMs || 0)) / 1000 : 0;
+  return [
+    master.trim(),
+    '',
+    '---',
+    '',
+    '## السكريبت بتاعي (زي ما هو بالحرف، ممنوع تغيير أي كلمة)',
+    $('script').value.trim(),
+    '',
+    '## الإعدادات',
+    '- المقاس: ١٠٨٠×١٩٢٠ (رأسي 9:16)',
+    '- عدد المشاهد: ' + (s.length ? s.length : 'زي ما تشوفه مناسب للسكريبت'),
+    '- المدة: ' + (total ? total.toFixed(1) + ' ثانية (تقديرية من عدد الكلمات)' : 'تقديرية من السكريبت'),
+    '- الفريمات في الثانية: ' + fps,
+    '- القالب: ' + template,
+    '',
+    '## المطلوب منك دلوقتي',
+    '١) قايمة المشاهد: name / caption / start / end / visual / beats، والكابشن بالنص الحرفي من سكريبتي.',
+    '٢) كود HTML واحد self-contained زي قواعد الماستر برومبت بالظبط.',
+    '',
+    'لو عندي صوت مرفوع هبعتلك التوقيتات الحقيقية؛ من غير صوت وزّع التوقيت على عدد الكلمات.',
+  ].join('\n');
+}
+
+$('genPrompt').addEventListener('click', async () => {
+  const script = $('script').value.trim();
+  if (!script) { $('status').textContent = 'اكتب السكريبت الأول وبعدها ولّد البرومبت.'; return; }
+  $('genPrompt').disabled = true;
+  $('promptState').textContent = 'بجهّز البرومبت…';
+  $('promptBox').hidden = false;
+  try {
+    const master = await loadMaster();
+    $('promptText').value = buildPrompt(master);
+    $('promptState').textContent = 'جاهز — ' + $('promptText').value.length.toLocaleString('ar-EG') + ' حرف. اضغط «انسخ» وحطه في موديلك.';
+  } catch (e) {
+    $('promptState').style.color = 'var(--orange)';
+    $('promptState').textContent = 'فشل: ' + e.message;
+  }
+  $('genPrompt').disabled = false;
+  $('promptBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+$('copyPrompt').addEventListener('click', async () => {
+  const text = $('promptText').value;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    $('promptText').removeAttribute('readonly');
+    $('promptText').select();
+    document.execCommand('copy');
+    $('promptText').setAttribute('readonly', '');
+  }
+  $('promptState').style.color = 'var(--green)';
+  $('promptState').textContent = 'اتنسخ ✓ — الصقه في موديلك';
+});
+$('closePrompt').addEventListener('click', () => { $('promptBox').hidden = true; });
 
 function showPreview(markup) {
   $('previewHint').hidden = true;
