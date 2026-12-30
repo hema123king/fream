@@ -121,3 +121,24 @@ export async function deleteProjectRemote({ owner, repo, token, id }) {
   });
   return r.ok;
 }
+
+/** One call that says what is actually wrong: the token's account, the repo, and whether it can be written. */
+export async function checkAccess({ owner, repo, token }) {
+  const out = { tokenUser: null, repoOk: false, canPush: false, status: 0, repoStatus: 0 };
+  try {
+    const me = await fetch(`${API}/user`, { headers: headers(token) });
+    out.status = me.status;
+    if (me.ok) { const j = await me.json(); out.tokenUser = j.login; }
+  } catch (e) { out.status = -1; }
+  try {
+    const r = await fetch(`${API}/repos/${owner}/${repo}`, { headers: headers(token) });
+    out.repoStatus = r.status;
+    if (r.ok) {
+      const j = await r.json();
+      out.repoOk = true;
+      out.canPush = !!(j.permissions && j.permissions.push);
+      out.private = !!j.private;
+    }
+  } catch (e) { out.repoStatus = -1; }
+  return out;
+}
