@@ -139,7 +139,9 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
     <div class="row">
       <button class="btn ghost" id="saveProject">حفظ المشروع</button>
       <button class="btn ghost" id="newProject">مشروع جديد</button>
+      <button class="btn ghost" id="syncProjects">تحديث من جيت هاب</button>
     </div>
+    <div id="projState" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
     <ul class="scenes" id="projectList" style="max-height:180px;margin-top:10px"></ul>
   </section>
   <section class="card previewCard">
@@ -158,7 +160,7 @@ import { scenesFromReply } from './web/modelreply.js';
 import { sceneReport } from './validate.mjs';
 import { saveProject, listProjects, deleteProject, putAudio, getAudio } from './web/store.js';
 import { listVideos } from './web/videos.js';
-import { putJob, dispatch, waitForVideo } from './web/github.js';
+import { putJob, dispatch, waitForVideo, putProjectRemote, listProjectsRemote, getProjectRemote, deleteProjectRemote } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 // on GitHub Pages there is no server: skip the /compose call and build the scene in the page
 const STATIC_HOST = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -195,6 +197,7 @@ $('ghSave').addEventListener('click', () => {
   $('ghMsg').textContent = '';
   paintGh();
   renderVideos();
+  loadRemoteProjects();
 });
 let fps = 30, html = '', lastBlobUrl = null, template = 'whiteboard';
 let renderClock = null;
@@ -500,6 +503,15 @@ $('saveProject').addEventListener('click', async () => {
   const f = $('audio').files[0];
   if (f) await putAudio(rec.id, f);
   $('status').textContent = 'اتحفظ المشروع: ' + rec.name;
+  if (ghReady()) {
+    try {
+      await putProjectRemote({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, project: rec });
+      $('status').textContent = 'اتحفظ: ' + rec.name + ' — على الجهاز وعلى جيت هاب';
+    } catch (e) {
+      $('status').textContent = 'اتحفظ على الجهاز، ورفعه على جيت هاب فشل: ' + e.message;
+    }
+    loadRemoteProjects();
+  }
   renderProjects();
 });
 
@@ -511,17 +523,64 @@ $('newProject').addEventListener('click', () => {
   refresh(); renderProjects();
 });
 
+let remoteProjects = [];
+let remoteState = '';
+
+async function loadRemoteProjects() {
+  if (!ghReady()) {
+    remoteProjects = [];
+    remoteState = 'مفيش ربط بجيت هاب — المشاريع بتتحفظ على الجهاز ده بس';
+    renderProjects();
+    return;
+  }
+  remoteState = 'بجيب مشاريع جيت هاب…';
+  renderProjects();
+  try {
+    const found = await listProjectsRemote({ owner: cfg.owner, repo: cfg.repo, token: cfg.token });
+    const localIds = new Set(listProjects().map(p => p.id));
+    // names for projects that exist only in the repo
+    const names = await Promise.all(found.filter(f => !localIds.has(f.id)).slice(0, 15).map(async f => {
+      try { const p = await getProjectRemote({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id: f.id }); return { ...f, name: p.name, updatedAt: p.updatedAt, template: p.template }; }
+      catch (e) { return { ...f, name: f.id }; }
+    }));
+    const named = new Map(names.map(n => [n.id, n]));
+    remoteProjects = found.map(f => named.get(f.id) || f);
+    remoteState = found.length
+      ? 'جيت هاب فيه ' + found.length + ' مشروع — نفس المشاريع في التطبيق وعلى المتصفح'
+      : 'مفيش مشاريع على جيت هاب لسه — أول حفظ هيرفعها';
+  } catch (e) {
+    remoteProjects = [];
+    remoteState = 'مش قادر أجيب مشاريع جيت هاب (' + e.message + ') — شغال باللي على الجهاز';
+  }
+  renderProjects();
+}
+
 function renderProjects() {
   const list = listProjects();
-  $('projectList').innerHTML = list.length ? list.map(p => `
+  const ids = new Set(list.map(p => p.id));
+  const cloudOnly = remoteProjects.filter(r => !ids.has(r.id)).map(r => ({ id: r.id, name: r.name || r.id, updatedAt: r.updatedAt || '', template: r.template || '', cloudOnly: true }));
+  const all = list.map(p => ({ ...p, cloud: remoteProjects.some(r => r.id === p.id) })).concat(cloudOnly);
+  $('projState').textContent = remoteState;
+  $('projectList').innerHTML = all.length ? all.map(p => `
     <li data-id="${p.id}">
       <b style="cursor:pointer" class="open">${p.name}</b>
-      <span style="color:var(--muted);font-size:10.5px">${(p.updatedAt || '').slice(0, 16).replace('T', ' ')} · ${p.template || ''}</span>
+      <span style="color:var(--muted);font-size:10.5px">${(p.updatedAt || '').slice(0, 16).replace('T', ' ')} · ${p.template || ''}${p.cloud ? ' · ☁' : ''}</span>
       <span class="t"><button class="chip del" data-id="${p.id}">حذف</button></span>
     </li>`).join('') : '<li style="color:var(--muted)">مفيش مشاريع محفوظة لسه</li>';
   $('projectList').querySelectorAll('.open').forEach(el => el.addEventListener('click', async () => {
     const id = el.closest('li').dataset.id;
-    const p = listProjects().find(x => x.id === id);
+    let p = listProjects().find(x => x.id === id);
+    if (!p && ghReady()) {
+      $('status').textContent = 'بجيب المشروع من جيت هاب…';
+      try {
+        const remote = await getProjectRemote({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id });
+        p = saveProject({ ...remote, id });   // keep a local copy from now on
+        renderProjects();
+      } catch (e) {
+        $('status').textContent = 'المشروع مش موجود على جيت هاب: ' + e.message;
+        return;
+      }
+    }
     if (!p) return;
     currentId = p.id;
     $('name').value = p.name || 'فريم';
@@ -540,15 +599,21 @@ function renderProjects() {
       $('audio').files = dt.files;
       $('status').textContent = 'المشروع ' + p.name + ' — الصوت اترجع معاه';
     } else {
-      $('status').textContent = 'المشروع ' + p.name + ' — مفيش صوت محفوظ، ارفعه تاني';
+      $('status').textContent = 'المشروع ' + p.name + ' — الصوت بيتحفظ على الجهاز اللي اترفع منه، ارفعه هنا لو محتاجه';
     }
     refresh(); renderProjects();
   }));
-  $('projectList').querySelectorAll('.del').forEach(el => el.addEventListener('click', (e) => {
+  $('projectList').querySelectorAll('.del').forEach(el => el.addEventListener('click', async (e) => {
     e.stopPropagation();
-    deleteProject(el.dataset.id);
-    if (currentId === el.dataset.id) currentId = null;
+    const id = el.dataset.id;
+    deleteProject(id);
+    if (currentId === id) currentId = null;
+    if (ghReady()) {
+      try { await deleteProjectRemote({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id }); }
+      catch (err) { $('status').textContent = 'اتشال من الجهاز، وحذفه من جيت هاب فشل: ' + err.message; }
+    }
     renderProjects();
+    if (ghReady()) loadRemoteProjects();
   }));
 }
 
@@ -568,8 +633,10 @@ async function renderVideos() {
   }
 }
 $('refreshVideos').addEventListener('click', renderVideos);
+$('syncProjects').addEventListener('click', loadRemoteProjects);
 
 renderProjects();
+loadRemoteProjects();
 if (cfg.owner && cfg.repo) renderVideos();
 refresh();
 </script>
