@@ -79,6 +79,15 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <button class="chip" data-fps="24">٢٤ فريم/ث</button>
       <button class="chip" data-fps="60">٦٠ فريم/ث</button>
     </div>
+    <div id="aiBox" style="margin-top:10px">
+      <button class="btn ghost" id="aiOpen" style="width:100%">مساعدة موديل (اختياري)</button>
+      <div id="aiForm" hidden style="margin-top:8px">
+        <label for="aiKey">مفتاح Google AI Studio (بيتحفظ على الجهاز بس — مش بيروح الريبو)</label>
+        <input id="aiKey" type="password" placeholder="AIza..." autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <button class="btn" id="aiRun" style="width:100%;margin-top:10px">قسّم المشاهد بالموديل</button>
+        <div id="aiState" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+      </div>
+    </div>
     <div id="ghBox" style="margin-top:12px">
       <button class="btn ghost" id="ghOpen" style="width:100%">ربط جيت هاب</button>
       <div id="ghForm" hidden style="margin-top:8px">
@@ -230,6 +239,87 @@ function splitScript(text) {
     return { text: g, startMs: start, endMs: end };
   });
 }
+
+const aiCfg = JSON.parse(localStorage.getItem('fream-ai') || '{}');
+$('aiOpen').addEventListener('click', () => {
+  $('aiForm').hidden = !$('aiForm').hidden;
+  if (!$('aiForm').hidden) $('aiKey').value = aiCfg.key || '';
+});
+$('aiKey').addEventListener('change', () => {
+  aiCfg.key = $('aiKey').value.trim();
+  localStorage.setItem('fream-ai', JSON.stringify(aiCfg));
+});
+
+/** Free-tier Gemini split: the model names the scenes, the script's own words stay the captions. */
+async function aiSplit(key, script) {
+  const mres = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+  if (!mres.ok) throw new Error(mres.status === 400 || mres.status === 403 ? 'المفتاح مش مقبول' : 'مش قادر أوصل للموديل (' + mres.status + ')');
+  const models = await mres.json();
+  const list = (models.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && !/tts|image|embedding|gemma/i.test(m.name));
+  const pick = list.find(m => /flash-latest/i.test(m.name)) || list.find(m => /flash/i.test(m.name) && !/lite|thinking/i.test(m.name)) || list[0];
+  if (!pick) throw new Error('مفيش موديل متاح للمفتاح ده');
+  const prompt = [
+    'أنت مساعد مونتاج لفيديو عمودي قصير بالعربي.',
+    'قسّم السكريبت التالي إلى ٢ إلى ٦ مشاهد.',
+    'لكل مشهد رجّع: title (٣-٥ كلمات عربي)، caption (نص مقتطع حرفيًا من السكريبت كما هو بدون أي تغيير أو تشكيل جديد)، draw (جملة قصيرة بالإنجليزي تصف الرسمة المناسبة).',
+    'ممنوع تغيير أي كلمة من السكريبت في caption. ممنوع إضافة مشاهد مش موجودة.',
+    'رجّع JSON فقط بالشكل: [{"title":"...","caption":"...","draw":"..."}]',
+    '',
+    'السكريبت:',
+    script,
+  ].join('\n');
+  // the free tier can answer 503 when a model is busy: try the next flash model before giving up
+  const candidates = [pick, ...list.filter(m => m.name !== pick.name)].slice(0, 3);
+  let r = null, lastErr = 0;
+  for (const m of candidates) {
+    r = await fetch('https://generativelanguage.googleapis.com/v1beta/' + m.name + ':generateContent?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } }),
+    });
+    if (r.ok) break;
+    lastErr = r.status;
+    if (r.status !== 503 && r.status !== 429) break;
+  }
+  if (!r || !r.ok) throw new Error('الطلب فشل (' + lastErr + ')');
+  const data = await r.json();
+  const text = ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+  let arr;
+  try { arr = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1)); } catch (e) { throw new Error('رد الموديل مش JSON'); }
+  const flat = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+  const scriptFlat = flat(script);
+  const kept = arr.map(x => ({ title: String(x.title || '').trim(), caption: flat(x.caption), draw: String(x.draw || '').trim() }))
+    .filter(x => x.caption && scriptFlat.includes(x.caption));
+  if (!kept.length) throw new Error('رد الموديل مش مطابق لكلمات السكريبت');
+  const WPM = 140;
+  let acc = 0;
+  return kept.map(x => {
+    const words = Math.max(1, x.caption.split(' ').length);
+    const startMs = Math.round(acc * 60000 / WPM);
+    acc += words;
+    const endMs = Math.round(acc * 60000 / WPM);
+    return { text: x.caption, title: x.title, draw: x.draw, startMs, endMs };
+  });
+}
+
+$('aiRun').addEventListener('click', async () => {
+  const key = $('aiKey').value.trim();
+  aiCfg.key = key; localStorage.setItem('fream-ai', JSON.stringify(aiCfg));
+  const script = $('script').value.trim();
+  if (!key) { $('aiState').textContent = 'حط مفتاحك الأول'; return; }
+  if (!script) { $('aiState').textContent = 'اكتب السكريبت الأول'; return; }
+  $('aiRun').disabled = true; $('aiState').textContent = 'بنسأل الموديل…';
+  try {
+    modelScenes = await aiSplit(key, script);
+    $('aiState').textContent = 'الموديل قسّم ' + modelScenes.length + ' مشهد — المعاينة والتصدير هيستخدموهم';
+    $('aiState').style.color = 'var(--green)';
+    refresh();
+  } catch (e) {
+    modelScenes = null;
+    $('aiState').textContent = 'فشل: ' + e.message;
+    $('aiState').style.color = 'var(--orange)';
+  }
+  $('aiRun').disabled = false;
+});
 
 let modelScenes = null;
 function scenes() {
