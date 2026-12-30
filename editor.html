@@ -61,6 +61,14 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
       <input id="token" type="password" placeholder="fine-grained token (Actions: write, Contents: write)" style="margin-top:6px" />
       <div style="font-size:10.5px;color:var(--muted);margin-top:4px">بيتخزن على جهازك بس (localStorage).</div>
     </details>
+    <label for="reply">رد الموديل (JSON) — لو موجود، الاسم والتوقيت بييجوا منه</label>
+    <textarea id="reply" placeholder='[{"name":"المقدمة","caption":"بتفتكر كل حاجة؟","start":0,"end":4.74}]' style="min-height:90px"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="chip" id="useReply">استخدم رد الموديل</button>
+      <button class="chip" id="clearReply">امسحه وارجع للسكريبت</button>
+      <span id="replyState" style="font-size:11px;color:var(--muted);align-self:center"></span>
+    </div>
+
     <label>القالب</label>
     <div class="row" id="templates"></div>
     <label for="audio">٢ — الصوت (اختياري)</label>
@@ -81,6 +89,7 @@ video{width:100%;border-radius:12px;margin-top:10px;background:#000}
 </main>
 <script type="module">
 import { composeInBrowser, TEMPLATES } from './web/compose.js';
+import { scenesFromReply } from './web/modelreply.js';
 import { putJob, dispatch, waitForVideo } from './web/github.js';
 const $ = (id) => document.getElementById(id);
 const cfg = JSON.parse(localStorage.getItem('fream-gh') || '{}');
@@ -114,19 +123,45 @@ function splitScript(text) {
   });
 }
 
-function scenes() { return splitScript($('script').value); }
+let modelScenes = null;
+function scenes() {
+  if (modelScenes && modelScenes.length) return modelScenes;
+  return splitScript($('script').value);
+}
 
 function refresh() {
   const s = scenes();
   $('nscenes').textContent = s.length.toLocaleString('ar-EG');
-  const total = s.length ? s[s.length - 1].endMs / 1000 : 0;
+  const anyTimed = s.some(x => x.endMs > 0);
+  const total = anyTimed ? Math.max(...s.map(x => x.endMs || 0)) / 1000 : s.length ? s[s.length - 1].endMs / 1000 : 0;
   $('dur').textContent = total.toFixed(1);
-  $('list').innerHTML = s.map((x, i) =>
-    `<li><b>${(i + 1).toLocaleString('ar-EG')}</b> ${x.text.slice(0, 34)}<span class="t">${(x.startMs / 1000).toFixed(1)}–${(x.endMs / 1000).toFixed(1)}</span></li>`).join('');
+  $('list').innerHTML = s.map((x, i) => {
+    const t = x.endMs > 0 ? `${(x.startMs / 1000).toFixed(1)}–${(x.endMs / 1000).toFixed(1)}` : 'من الصوت';
+    const nm = x.title ? `<span style="color:var(--blue);font-weight:800">${x.title}</span> ` : '';
+    return `<li><b>${(i + 1).toLocaleString('ar-EG')}</b> ${nm}${x.text.slice(0, 30)}<span class="t">${t}</span></li>`;
+  }).join('');
   $('render').disabled = s.length === 0;
   $('compose').disabled = s.length === 0;
 }
-$('script').addEventListener('input', refresh);
+$('script').addEventListener('input', () => { modelScenes = null; $('replyState').textContent = ''; refresh(); });
+
+$('useReply').addEventListener('click', () => {
+  const parsed = scenesFromReply($('reply').value);
+  if (!parsed) { $('replyState').textContent = 'مفيش JSON صالح فيه name/caption/start/end'; modelScenes = null; refresh(); return; }
+  // scenes without timings fall back to the audio on the render side
+  const missing = parsed.filter(x => x.startMs === null || x.endMs === null).length;
+  modelScenes = parsed.map(x => ({ text: x.text, title: x.title, startMs: x.startMs, endMs: x.endMs }));
+  const total = Math.max(...modelScenes.map(x => x.endMs || 0));
+  if (missing || !total) {
+    // no real timings in the reply: keep the text and let the audio decide the windows
+    modelScenes = parsed.map(x => ({ text: x.text, title: x.title, startMs: 0, endMs: 0 }));
+    $('replyState').textContent = 'اتقري ' + parsed.length + ' مشهد — التوقيت هييجي من الصوت';
+  } else {
+    $('replyState').textContent = 'اتقري ' + parsed.length + ' مشهد بتوقيت من الموديل';
+  }
+  refresh();
+});
+$('clearReply').addEventListener('click', () => { modelScenes = null; $('reply').value = ''; $('replyState').textContent = ''; refresh(); });
 document.querySelectorAll('[data-fps]').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('[data-fps]').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); fps = Number(b.dataset.fps); refresh();
@@ -136,7 +171,16 @@ async function compose() {
   const s = scenes();
   if (!s.length) return;
   $('status').textContent = 'بنجهّز المشاهد…';
-  const body = { scenes: s.map(x => ({ ...x, title: x.text.split(/[.؟!]/)[0].slice(0, 40) })), title: $('name').value || 'فريم', fps, template };
+  const fromModel = !!(modelScenes && modelScenes.length);
+  const body = {
+    scenes: s.map(x => ({
+      text: x.text,
+      title: fromModel ? (x.title || '') : x.text.split(/[.؟!]/)[0].slice(0, 40),
+      startMs: x.startMs, endMs: x.endMs,
+    })),
+    title: $('name').value || 'فريم', fps, template,
+    timing: fromModel && s.some(x => x.endMs > 0) ? 'model' : 'audio',
+  };
   try {
     const r = await fetch('/compose', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
@@ -169,7 +213,17 @@ $('render').addEventListener('click', async () => {
     const id = 'j' + Date.now().toString(36);
     try {
       $('status').textContent = 'بنرفع الـjob على GitHub…';
-      await putJob({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, job: { scenes: scenes().map(x => ({ ...x, title: x.text.split(/[.؟!]/)[0].slice(0, 40) })), title: $('name').value || 'فريم', fps, template }, audioBase64 });
+      const fromModel = !!(modelScenes && modelScenes.length);
+      const job = {
+        scenes: scenes().map(x => ({
+          text: x.text,
+          title: fromModel ? (x.title || '') : x.text.split(/[.؟!]/)[0].slice(0, 40),
+          startMs: x.startMs, endMs: x.endMs,
+        })),
+        title: $('name').value || 'فريم', fps, template,
+        timing: fromModel && scenes().some(x => x.endMs > 0) ? 'model' : 'audio',
+      };
+      await putJob({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, job, audioBase64 });
       await dispatch({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, fps });
       const url = await waitForVideo({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, id, onStatus: t => { $('status').textContent = t; } });
       $('out').innerHTML = `<video src="${url}" controls playsinline></video>
