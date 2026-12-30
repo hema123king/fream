@@ -1,0 +1,72 @@
+name: render
+on:
+  repository_dispatch:
+    types: [render]
+  workflow_dispatch:
+    inputs:
+      job: { description: 'job id', required: true }
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg chromium || sudo apt-get install -y chromium-browser
+          npm install --omit=dev puppeteer-core@23
+
+      - name: compose + render
+        id: job
+        env:
+          CHROME_PATH: /usr/bin/chromium
+          FREAM_ASSETS: ${{ github.workspace }}/assets
+          FREAM_ENGINE: ${{ github.workspace }}/assets/engine/fream.js
+          FREAM_CSS: ${{ github.workspace }}/template.css
+          JOB: ${{ github.event.client_payload.job || inputs.job }}
+        run: |
+          node -e '
+            const fs=require("fs");
+            const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
+            import("./composer.mjs").then(m=>{
+              const html=m.composeSceneHtml(job);
+              fs.writeFileSync("/tmp/scene.html", html);
+              console.log("composed", html.length, "bytes,", job.scenes.length, "scenes");
+            });
+          '
+          node -e '
+            const fs=require("fs");
+            const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
+            const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
+            import("./render.mjs").then(async m=>{
+              const out=await m.renderVideo({html: fs.readFileSync("/tmp/scene.html","utf8"), audioPath: audio, fps: job.fps||30});
+              fs.mkdirSync("out",{recursive:true});
+              fs.writeFileSync("out/fream.mp4", out.mp4);
+              console.log("rendered", out.frames, "frames", out.duration, "s");
+            });
+          '
+
+      - name: publish the mp4
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fream-${{ github.event.client_payload.job || inputs.job }}
+          name: فريم — ${{ github.event.client_payload.job || inputs.job }}
+          files: out/fream.mp4
+          fail_on_unmatched_files: true
+
+      - name: clean the job files
+        if: always()
+        run: |
+          git config user.name fream
+          git config user.email fream@local
+          git rm -q jobs/${{ github.event.client_payload.job || inputs.job }}.json || true
+          git rm -q jobs/${{ github.event.client_payload.job || inputs.job }}.m4a || true
+          git commit -m "clean job" || true
+          git push || true
