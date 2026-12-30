@@ -17,18 +17,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
 
-      - name: deps
+      # كروم وffmpeg موجودين جاهزين على الـrunner: من غير apt خالص (بيوفر ~دقيقة كل رندر)
+      - name: tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg chromium || sudo apt-get install -y chromium-browser
-          npm install --omit=dev puppeteer-core@23
-          python3 -m pip install --quiet 'faster-whisper==1.2.1' 'av==17.1.0' 'ctranslate2==4.9.5'
+          echo "T_START=$(date +%s)"
+          which google-chrome google-chrome-stable chromium 2>/dev/null | head -1
+          ffmpeg -version | head -1
+          npm install --omit=dev --no-audit --no-fund puppeteer-core@23
+          echo "T_DEPS=$(date +%s)"
 
       - name: whisper alignment
         if: ${{ hashFiles(format('jobs/{0}.m4a', github.event.client_payload.job || inputs.job)) != '' }}
         env:
           JOB: ${{ github.event.client_payload.job || inputs.job }}
         run: |
+          python3 -m pip install --quiet 'faster-whisper==1.2.1' 'av==17.1.0' 'ctranslate2==4.9.5'
+          echo "T_PIP=$(date +%s)"
           python3 align.py "jobs/${JOB}.m4a" "jobs/${JOB}.json" --model base --out /tmp/aligned.json
           node -e '
             const fs=require("fs");
@@ -47,12 +51,13 @@ jobs:
       - name: compose + render
         id: job
         env:
-          CHROME_PATH: /usr/bin/chromium
+          CHROME_PATH: /usr/bin/google-chrome
           FREAM_ASSETS: ${{ github.workspace }}/assets
           FREAM_ENGINE: ${{ github.workspace }}/assets/engine/fream.js
           FREAM_CSS: ${{ github.workspace }}/template.css
           JOB: ${{ github.event.client_payload.job || inputs.job }}
         run: |
+          echo "T_RENDER_START=$(date +%s)"
           node -e '
             const fs=require("fs");
             const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
