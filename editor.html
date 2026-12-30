@@ -321,11 +321,7 @@ async function compose() {
     // static hosting: the page composes with the repo's own stylesheet, fonts and engine
     html = await composeInBrowser({ ...body, base: './' });
   }
-  $('preview').srcdoc = html;
-  // show the scene once its entrance animation has played, not the empty frame at t=0
-  $('preview').onload = () => {
-    try { $('preview').contentWindow.fream.seek(1.2); } catch (e) {}
-  };
+  showPreview(html);
   $('status').textContent = 'المعاينة جاهزة — ' + s.length.toLocaleString('ar-EG') + ' مشهد.';
 }
 
