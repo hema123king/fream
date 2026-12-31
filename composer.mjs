@@ -111,7 +111,8 @@ const iconSvg = (name, size, delay) =>
   `<div class="ico" data-in="${delay}" data-anim="pop" data-dur="520"><svg viewBox="0 0 24 24" width="calc(${size} * var(--u))" height="calc(${size} * var(--u))" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.circle}</svg></div>`;
 
 /** Scene types: every one of them draws real elements on screen, not only text. */
-const SCENE_CYCLE = ['hook', 'cards', 'icon', 'pills', 'number', 'chart'];
+const SCENE_CYCLE = ['figure'];
+import { pickFigure, figureSvg } from './illustrations.mjs';
 
 function splitLines(text, max) {
   const w = String(text).trim().split(/\s+/).filter(Boolean);
@@ -122,64 +123,25 @@ function splitLines(text, max) {
 }
 
 function sceneBody(kind, s, index) {
+  // كل مشهد: عنوان فوق + رسمة مركّبة كبيرة في النص بتترسم على مدى المشهد + الكابشن تحت
   const words = String(s.text).trim().split(/\s+/).filter(Boolean);
-  const short = (n) => words.slice(0, n).join(' ');
-  const rest = (n) => words.slice(n).join(' ');
-
-  if (kind === 'cards') {
-    const cut = Math.max(2, Math.ceil(words.length / 2));
-    return `<div class="stage center"><div class="cards">
-      <div class="card" data-in="120" data-anim="pop" data-dur="520">${iconSvg('brain', 42, 160)}<div class="clabel">${esc(short(cut))}</div></div>
-      <div class="card" data-in="420" data-anim="pop" data-dur="520">${iconSvg('bulb', 42, 460)}<div class="clabel">${esc(rest(cut) || s.text)}</div></div>
-    </div></div>`;
-  }
-  if (kind === 'pills') {
-    const parts = splitLines(s.text, 3);
-    return `<div class="stage center"><div class="pills">${parts.map((t, i) =>
-      `<div class="pill" data-in="${140 + i * 220}" data-anim="slide" data-dur="520"><span class="num">${i + 1}</span><span class="ptext">${esc(t)}</span></div>`).join('')}</div></div>`;
-  }
-  if (kind === 'chart') {
-    const bars = [0.45, 0.7, 0.9, 0.6].map((h, i) =>
-      `<rect x="${40 + i * 70}" y="${180 - h * 140}" width="44" height="${h * 140}" rx="8" fill="currentColor" opacity="0.9" data-in="${140 + i * 160}" data-anim="grow" data-dur="560"/>`).join('');
-    return `<div class="stage center"><div class="figure" style="color:var(--ink);text-align:center">
-      <svg viewBox="0 0 320 200" width="calc(340 * var(--u))" height="calc(212 * var(--u))">${bars}
-      <line x1="20" y1="182" x2="300" y2="182" stroke="currentColor" stroke-width="3" opacity="0.35"/></svg>
-      <div class="clabel" data-in="900" data-anim="rise" data-dur="520">${esc(short(8))}</div></div></div>`;
-  }
-  if (kind === 'number') {
-    return `<div class="stage center">
-      <div class="num" style="font-size:calc(220 * var(--u));font-weight:900;line-height:1;color:var(--accent)" data-in="120" data-anim="pop" data-dur="620">${index + 1}</div>
-      <div class="head" style="font-size:calc(52 * var(--u))"><span class="ln" data-in="480" data-anim="rise" data-dur="560">${esc(short(6))}</span></div>
-    </div>`;
-  }
-  if (kind === 'icon') {
-    return `<div class="stage center">${iconSvg('target', 150, 120)}
-      <div class="head" style="font-size:calc(56 * var(--u))"><span class="ln ln-last" data-in="420" data-anim="rise" data-dur="560">${esc(short(7))}<i class="ul" data-in="820" data-anim="draw" data-dur="420"></i></span></div>
-    </div>`;
-  }
-  // مشهد طويل من غير حركة = سلايد ثابت: بنضيف عناصر بترسم على مدى المشهد كله
-  const beats = (s.endMs - s.startMs) / 1000;
-  if (beats > 4.5) {
-    const t = (sec) => Math.round(sec * 1000);
-    return `<div class="stage center">
-      <div class="head" style="font-size:calc(64 * var(--u))"><span class="ln" data-in="120" data-anim="rise" data-dur="620">${esc(short(7))}</span></div>
-      <div class="row" style="display:flex;gap:calc(28 * var(--u));margin-top:calc(34 * var(--u))">
-        ${iconSvg('brain', 74, t(1.4))}
-        ${iconSvg('bulb', 74, t(2.2))}
-        ${iconSvg('target', 74, t(3.0))}
-      </div>
-      <div class="head" style="font-size:calc(44 * var(--u));margin-top:calc(30 * var(--u))"><span class="ln ln-last" data-in="${t(Math.min(beats - 1.6, 4.2))}" data-anim="rise" data-dur="620">${esc(rest(7))}<i class="ul" data-in="${t(Math.min(beats - 0.8, 5))}" data-anim="draw" data-dur="560"></i></span></div>
-    </div>`;
-  }
-  const ls = splitLines(s.text, 2);
-  const spans = ls.map((ln, i) => {
-    const last = i === ls.length - 1;
-    return `<span class="ln${last ? ' ln-last' : ''}" data-in="${120 + i * 200}" data-anim="rise" data-dur="620">${esc(ln)}${last ? '<i class="ul" data-in="760" data-anim="draw" data-dur="420"></i>' : ''}</span>`;
-  }).join('');
-  return `<div class="stage center"><h1 class="head">${spans}</h1>
-    <div class="row" style="display:flex;gap:calc(26 * var(--u));margin-top:calc(40 * var(--u))">${iconSvg('brain', 58, 1100)}${iconSvg('spark', 58, 1400)}</div>
+  const title = (s.title && String(s.title).trim()) || words.slice(0, 4).join(' ');
+  const durMs = Math.max(1500, (s.endMs || 0) - (s.startMs || 0));
+  const fig = pickFigure(s, index);
+  const svg = figureSvg(fig, { fromMs: 260, toMs: Math.max(1200, durMs - 700), size: 78 });
+  return `<div class="stage center figscene">
+    <h1 class="ttl" data-in="120" data-anim="rise" data-dur="560">${esc(title)}</h1>
+    <div class="fig" style="color:var(--ink);display:flex;align-items:center;justify-content:center;margin:calc(26 * var(--u)) 0">${svg}</div>
   </div>`;
 }
+
+const FIG_CSS = `<style>
+  .figscene{justify-content:center;padding-top:calc(120 * var(--u));padding-bottom:calc(330 * var(--u))}
+  .figscene .kicker{font-size:calc(30 * var(--u));font-weight:800;color:var(--accent);letter-spacing:.5px;margin-bottom:calc(10 * var(--u))}
+  .figscene .ttl{font-size:calc(92 * var(--u));font-weight:900;line-height:1.3;text-align:center;max-width:calc(900 * var(--u));margin:0}
+  .figscene .fig svg{stroke:var(--ink);display:block}
+  .figscene .fig{margin:calc(18 * var(--u)) 0 0}
+</style>`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -204,7 +166,7 @@ export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width =
   const parts = [];
   parts.push('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">');
   parts.push(`<meta name="viewport" content="width=${width},height=${height}">`);
-  parts.push('<style>' + styleWithFonts({ withFonts, template }) + '</style>');
+  parts.push('<style>' + styleWithFonts({ withFonts, template }) + FIG_CSS + '</style>');
   parts.push('<script>' + ENGINE + '</script></head><body>');
   parts.push(`<div id="root" data-composition-id="web" data-template="${template}" data-duration="${durationSec}" data-width="${width}" data-height="${height}" data-fps="${fps}">`);
   // the header carries the scene that is on screen right now, and nothing else
@@ -222,7 +184,8 @@ export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width =
   scenes.forEach((s, i) => {
     const start = (s.startMs / 1000).toFixed(3);
     const dur = Math.max(0.3, (s.endMs - s.startMs) / 1000).toFixed(3);
-    const kind = (s.visual && String(s.visual).trim()) || SCENE_CYCLE[i % SCENE_CYCLE.length];
+    // نوع المشهد بقى رسمة مركّبة؛ الـvisual لو اتبعت بيختار الرسمة نفسها
+    const kind = 'figure';
     parts.push(`<section class="clip scene" data-start="${start}" data-duration="${dur}" data-scene-type="${kind}">` +
       sceneBody(kind, s, i) + `</section>`);
   });
