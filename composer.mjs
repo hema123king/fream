@@ -82,6 +82,21 @@ function styleWithFonts({ withFonts = true, template = 'whiteboard' } = {}) {
   return faces.join('\n') + '\n' + css;
 }
 
+/** @font-face rules for a set of families, inlined as base64 (the renderer has no files). */
+export function fontFacesCss(families = ['Cairo', 'Tajawal']) {
+  const faces = [];
+  for (const family of families) {
+    const list = FONT_FILES[family];
+    if (!list) continue;
+    for (const [file, weight] of list) {
+      const b64 = fs.readFileSync(path.join(ASSETS, 'fonts', file)).toString('base64');
+      faces.push(`@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;` +
+        `font-display:block;src:url(data:font/ttf;base64,${b64}) format('truetype');}`);
+    }
+  }
+  return faces.join('\n');
+}
+
 /** Families the composition actually asks for, so the page can prove they all loaded. */
 export function requiredFamilies() {
   const css = fs.readFileSync(process.env.FREAM_CSS || new URL('./template.css', import.meta.url).pathname, 'utf8');
@@ -113,6 +128,7 @@ const iconSvg = (name, size, delay) =>
 /** Scene types: every one of them draws real elements on screen, not only text. */
 const SCENE_CYCLE = ['figure'];
 import { pickFigure, figureSvg } from './illustrations.mjs';
+import { composeMotionHtml } from './motion.mjs';
 
 function splitLines(text, max) {
   const w = String(text).trim().split(/\s+/).filter(Boolean);
@@ -159,7 +175,17 @@ function lines(text, max = 2) {
  * Builds a scene composition with the same markup and the same engine the app renders with.
  * scenes: [{ text, startMs, endMs }]
  */
-export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width = 1080, height = 1920, withFonts = true, template = 'whiteboard' }) {
+export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width = 1080, height = 1920, withFonts = true, template = 'whiteboard', audioMs = 0, timing = '', motion = true }) {
+  if (motion) {
+    return composeMotionHtml({
+      scenes, title, fps, width, height,
+      audioMs: Number(audioMs) || 0,
+      // محاذاة Whisper توقيتاتها مطلقة على الصوت، فمش بنعيد مطّها
+      fitToAudio: timing !== 'aligned',
+      fontCss: withFonts ? fontFacesCss(['Cairo', 'Tajawal']) : '',
+      engine: ENGINE,
+    });
+  }
   if (!Array.isArray(scenes) || scenes.length === 0) throw new Error('مفيش مشاهد');
   const total = Math.max(...scenes.map(s => s.endMs));
   const durationSec = (total / 1000).toFixed(3);
