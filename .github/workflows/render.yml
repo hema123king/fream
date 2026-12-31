@@ -17,91 +17,108 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
 
-      # كروم وffmpeg موجودين جاهزين على الـrunner: من غير apt خالص (بيوفر ~دقيقة كل رندر)
       - name: tools
         run: |
           echo "T_START=$(date +%s)"
-          # كروم جاهز على الـrunner؛ بنثبّت بس اللي ناقص (ffmpeg مش مضمون)
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)
           if [ -z "$CHROME" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq chromium; CHROME=$(command -v chromium); fi
           echo "CHROME_PATH=$CHROME" >> $GITHUB_ENV
-          echo "chrome=$CHROME"
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           ffmpeg -version | head -1
           npm install --omit=dev --no-audit --no-fund puppeteer-core@23
           echo "T_DEPS=$(date +%s)"
 
-      - name: whisper alignment
+      # الصوت هو الحاكم: طوله بيحدد طول الفيديو، وبنوحّد الصيغة عشان أي ملف يشتغل
+      - name: audio
+        id: audio
         if: ${{ hashFiles(format('jobs/{0}.m4a', github.event.client_payload.job || inputs.job)) != '' }}
         env:
           JOB: ${{ github.event.client_payload.job || inputs.job }}
         run: |
+          IN="jobs/${JOB}.m4a"
+          echo "المصدر: $(ls -l "$IN" | awk '{print $5}') بايت"
+          ffmpeg -hide_banner -loglevel error -y -i "$IN" -vn -c:a aac -b:a 128k -ar 44100 -ac 1 /tmp/voice.m4a
+          MS=$(python3 -c "import subprocess,sys;d=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','/tmp/voice.m4a'],capture_output=True,text=True).stdout.strip();print(int(float(d)*1000))")
+          echo "AUDIO_MS=$MS" >> $GITHUB_ENV
+          echo "HAS_AUDIO=1" >> $GITHUB_ENV
+          echo "مدة الصوت: ${MS} مللي ثانية"
+          ffprobe -v error -show_entries stream=codec_type,codec_name -of csv=p=0 /tmp/voice.m4a
+
+      # محاذاة الكلام بالتوقيت (اختيارية: لو فشلت الرندر يكمّل)
+      - name: whisper alignment
+        if: ${{ hashFiles(format('jobs/{0}.m4a', github.event.client_payload.job || inputs.job)) != '' }}
+        continue-on-error: true
+        env:
+          JOB: ${{ github.event.client_payload.job || inputs.job }}
+        run: |
+          node -e 'const j=require("./jobs/"+process.env.JOB+".json"); if(j.timing==="aligned"||j.timing==="model"){console.log("التوقيت محدد: مش محتاجين محاذاة");process.exit(9)}' || exit 0
           python3 -m pip install --quiet 'faster-whisper==1.2.1' 'av==17.1.0' 'ctranslate2==4.9.5'
-          echo "T_PIP=$(date +%s)"
           python3 align.py "jobs/${JOB}.m4a" "jobs/${JOB}.json" --model base --out /tmp/aligned.json
           node -e '
             const fs=require("fs");
             const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
             const a=JSON.parse(fs.readFileSync("/tmp/aligned.json","utf8"));
-            if (job.timing === "model") { console.log("الموديل حدّد التوقيت: مش هنغيّره"); process.exit(0); }
             if (a.confidence >= 0.5) {
               job.scenes = a.scenes; job.timing = "aligned";
               fs.writeFileSync(`jobs/${process.env.JOB}.json`, JSON.stringify(job,null,1));
-              console.log("محاذاة ناجحة:", a.confidence, "|", a.scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
-            } else {
-              console.log("محاذاة ضعيفة:", a.confidence, "— هنرجع للتقدير من الصوت");
-            }
+              console.log("محاذاة ناجحة:", a.confidence);
+            } else { console.log("محاذاة ضعيفة:", a.confidence, "— هنستخدم توقيت التطبيق"); }
           '
 
       - name: compose + render
-        id: job
         env:
           FREAM_ASSETS: ${{ github.workspace }}/assets
           FREAM_ENGINE: ${{ github.workspace }}/assets/engine/fream.js
-          FREAM_CSS: ${{ github.workspace }}/template.css
           JOB: ${{ github.event.client_payload.job || inputs.job }}
         run: |
           echo "T_RENDER_START=$(date +%s)"
           node -e '
             const fs=require("fs");
             const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
-            const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
-            Promise.all([import("./composer.mjs"), import("./timing.mjs"), import("./validate.mjs")]).then(([c,t,v])=>{
-              if (job.html) {
-                fs.writeFileSync("/tmp/scene.html", job.html);
-                const r=v.sceneReport(job.html);
-                console.log("كود الموديل:", job.html.length, "bytes |", r.message, r.ok ? "" : "| مشاهد نص بس: " + r.scenes.filter(x=>x.textOnly).map(x=>x.index).join(","));
-                return;
-              }
+            const audio=fs.existsSync("/tmp/voice.m4a") ? "/tmp/voice.m4a" : null;
+            const audioMs=Number(process.env.AUDIO_MS||0);
+            console.log("صوت:", audio ? audioMs+"ms" : "مفيش");
+            Promise.all([import("./composer.mjs"), import("./timing.mjs")]).then(([c,t])=>{
               let scenes=job.scenes;
-              if (audio && job.timing !== "model") {
-                console.log("بشغّل محاذاة Whisper…");
-              }
-              if (job.timing === "aligned" || job.timing === "model") {
-                console.log("التوقيت محدد مسبقًا (" + job.timing + "):", scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
-              } else if (audio) {
-                const timed=t.timeScenesFromAudio(scenes, audio);
-                scenes=timed.scenes;
+              if (audio && job.timing !== "aligned" && job.timing !== "model") {
+                const timed=t.timeScenesFromAudio(scenes, audio); scenes=timed.scenes;
                 console.log("التوقيت من الصوت:", scenes.map(s=>`${s.startMs/1000}-${s.endMs/1000}`).join(" | "));
-              } else {
-                console.log("مفيش صوت: التوقيت تقديري");
               }
-              const html=c.composeSceneHtml({...job, scenes});
+              const html=c.composeSceneHtml({...job, scenes, audioMs, timing: job.timing||""});
               fs.writeFileSync("/tmp/scene.html", html);
-              console.log("composed", html.length, "bytes,", scenes.length, "scenes");
-            });
+              const dur=(Math.max(...scenes.map(s=>s.endMs))/1000).toFixed(2);
+              console.log("composed", html.length, "bytes |", scenes.length, "scenes |", dur, "s");
+            }).catch(e=>{console.error("compose failed", e); process.exit(1)});
           '
           node -e '
             const fs=require("fs");
-            const job=JSON.parse(fs.readFileSync(`jobs/${process.env.JOB}.json`,"utf8"));
-            const audio=fs.existsSync(`jobs/${process.env.JOB}.m4a`) ? `jobs/${process.env.JOB}.m4a` : null;
+            const audio=fs.existsSync("/tmp/voice.m4a") ? "/tmp/voice.m4a" : null;
             import("./render.mjs").then(async m=>{
-              const out=await m.renderVideo({html: fs.readFileSync("/tmp/scene.html","utf8"), audioPath: audio, fps: job.fps||30});
+              const out=await m.renderVideo({html: fs.readFileSync("/tmp/scene.html","utf8"), audioPath: audio, fps: 30});
               fs.mkdirSync("out",{recursive:true});
               fs.writeFileSync("out/fream.mp4", out.mp4);
               console.log("rendered", out.frames, "frames", out.duration, "s");
-            });
+            }).catch(e=>{console.error("render failed", e); process.exit(1)});
           '
+
+      # مفيش تسليم من غير صوت لو الصوت اتبعت
+      - name: verify
+        env:
+          JOB: ${{ github.event.client_payload.job || inputs.job }}
+        run: |
+          echo "--- streams ---"
+          ffprobe -v error -show_entries stream=index,codec_type,codec_name -of csv=p=0 out/fream.mp4
+          VD=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 out/fream.mp4)
+          echo "مدة الفيديو: $VD"
+          if [ "$HAS_AUDIO" = "1" ]; then
+            A=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 out/fream.mp4)
+            if [ -z "$A" ]; then echo "::error::الملف طلع من غير مسار صوت"; exit 1; fi
+            AD=$(ffprobe -v error -select_streams a:0 -show_entries stream=duration -of csv=p=0 out/fream.mp4)
+            echo "مدة الصوت: $AD"
+            VOL=$(ffmpeg -hide_banner -i out/fream.mp4 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | tr '\n' ' ')
+            echo "مستوى الصوت: $VOL"
+          fi
+          ls -l out/fream.mp4
 
       - name: publish the mp4
         uses: softprops/action-gh-release@v2
