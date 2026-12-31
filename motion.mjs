@@ -58,7 +58,9 @@ function heroScene(s, i, durMs) {
     return html;
   }).join('');
   const bars = Array.from({ length: 9 }, (_, k) => `<i style="height:${28 + ((k * 37) % 72)}%"></i>`).join('');
+  const arIdx = String(i + 1).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
   return `<div class="stage k-hero">
+    <div class="ghostnum" data-float="2">${arIdx}</div>
     <div class="kick"><span class="kchip" data-in="0" data-anim="wipe" data-dur="380">${esc(norm(s.kicker) || 'فريم')}</span></div>
     <h1 class="hero">${body}</h1>
     <div class="rule" data-in="${d + 120}" data-anim="grow" data-dur="700" data-ease="power2.inOut"></div>
@@ -191,9 +193,11 @@ html,body{width:100%;height:100%;background:#05070F;color:var(--ink);font-family
 .kick{margin-bottom:calc(34 * var(--u))}
 .kchip{display:inline-block;font-size:calc(28 * var(--u));font-weight:800;letter-spacing:1px;padding:calc(10 * var(--u)) calc(26 * var(--u));
   border-radius:99px;color:#06101F;background:linear-gradient(90deg,var(--a3),var(--a1));box-shadow:0 calc(10 * var(--u)) calc(34 * var(--u)) rgba(0,0,0,.35)}
-.hero{font-size:calc(112 * var(--u));line-height:1.16;font-weight:900;letter-spacing:-1px;max-width:calc(950 * var(--u))}
+.hero{font-size:calc(124 * var(--u));line-height:1.14;font-weight:900;letter-spacing:-1px;max-width:calc(950 * var(--u));position:relative;z-index:2}
 .sub{font-size:calc(46 * var(--u));font-weight:700;line-height:1.5;color:var(--muted);max-width:calc(860 * var(--u));margin-top:calc(34 * var(--u))}
-.bars{display:flex;align-items:flex-end;gap:calc(16 * var(--u));height:calc(150 * var(--u));margin-top:auto;margin-bottom:calc(40 * var(--u))}
+.bars{display:flex;align-items:flex-end;gap:calc(16 * var(--u));height:calc(150 * var(--u));margin-top:calc(96 * var(--u));margin-bottom:calc(20 * var(--u))}
+.ghostnum{position:absolute;top:calc(120 * var(--u));left:0;right:0;text-align:center;font-size:calc(700 * var(--u));line-height:.8;font-weight:900;
+  color:transparent;-webkit-text-stroke:calc(3 * var(--u)) rgba(255,255,255,.085);z-index:0;pointer-events:none}
 .bars i{display:block;width:calc(16 * var(--u));height:100%;border-radius:99px;transform-origin:bottom center;
   background:linear-gradient(180deg,var(--a3),var(--a1));opacity:.85}
 .hero .hline{display:block}
