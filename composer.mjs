@@ -129,6 +129,7 @@ const iconSvg = (name, size, delay) =>
 const SCENE_CYCLE = ['figure'];
 import { pickFigure, figureSvg } from './illustrations.mjs';
 import { composeMotionHtml } from './motion.mjs';
+import { composeReelHtml, STYLE as REEL_STYLE } from './style-reel.mjs';
 
 function splitLines(text, max) {
   const w = String(text).trim().split(/\s+/).filter(Boolean);
@@ -175,7 +176,16 @@ function lines(text, max = 2) {
  * Builds a scene composition with the same markup and the same engine the app renders with.
  * scenes: [{ text, startMs, endMs }]
  */
-export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width = 1080, height = 1920, withFonts = true, template = 'whiteboard', audioMs = 0, timing = '', motion = true }) {
+export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width = 1080, height = 1920, withFonts = true, template = 'whiteboard', audioMs = 0, timing = '', motion = true, style = '' }) {
+  // هوية «فلات كارد»: كادر أفقي وإيقاع سريع
+  if (style === 'flatcards' || template === 'flatcards') {
+    return composeReelHtml({
+      scenes, title, fps,
+      width: Number(width) || 1920, height: Number(height) || 1080,
+      fontCss: withFonts ? fontFacesCss(['Cairo', 'Tajawal']) : '',
+      engine: ENGINE,
+    });
+  }
   if (motion) {
     return composeMotionHtml({
       scenes, title, fps, width, height,
