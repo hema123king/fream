@@ -176,13 +176,33 @@ function lines(text, max = 2) {
  * Builds a scene composition with the same markup and the same engine the app renders with.
  * scenes: [{ text, startMs, endMs }]
  */
+/**
+ * خطوط الريل: Cairo variable + Tajawal من fonts/ جوه المستودع.
+ * خط Cairo المدمج في التطبيق بيطلع الحروف العربية مفككة، فمش بنستخدمه هنا.
+ */
+export function reelFontCss() {
+  const dir = new URL('./fonts/', import.meta.url).pathname;
+  const faces = [
+    ['Cairo', 'cairo-var.ttf', '200 1000'],
+    ['Tajawal', 'Tajawal-Regular.ttf', '400'],
+    ['Tajawal', 'Tajawal-Bold.ttf', '700 900'],
+  ];
+  let css = '';
+  for (const [fam, file, weight] of faces) {
+    const f = path.join(dir, file);
+    if (!fs.existsSync(f)) continue;
+    css += `@font-face{font-family:'${fam}';src:url(data:font/ttf;base64,${fs.readFileSync(f).toString('base64')}) format('truetype');font-weight:${weight};font-display:block}\n`;
+  }
+  return css;
+}
+
 export function composeSceneHtml({ scenes, title = 'فريم', fps = 30, width = 1080, height = 1920, withFonts = true, template = 'whiteboard', audioMs = 0, timing = '', motion = true, style = '' }) {
   // هوية «فلات كارد»: كادر أفقي وإيقاع سريع
   if (style === 'flatcards' || template === 'flatcards') {
     return composeReelHtml({
       scenes, title, fps,
       width: Number(width) || 1920, height: Number(height) || 1080,
-      fontCss: withFonts ? fontFacesCss(['Cairo', 'Tajawal']) : '',
+      fontCss: withFonts ? reelFontCss() : '',
       engine: ENGINE,
     });
   }
