@@ -203,8 +203,8 @@ html,body{width:100%;height:100%;background:var(--paper);color:var(--ink);font-f
 .mascot{position:absolute;right:calc(150 * var(--u));bottom:calc(70 * var(--u));will-change:transform}
 
 /* محادثة واتساب */
-.chatcard{position:absolute;left:calc(150 * var(--u));top:50%;transform:translateY(-50%);
-  width:calc(700 * var(--u));height:calc(820 * var(--u));background:#fff;border-radius:calc(34 * var(--u));
+.chwrap{position:absolute;left:calc(150 * var(--u));top:50%;transform:translateY(-50%);width:calc(700 * var(--u));height:calc(820 * var(--u))}
+.chatcard{position:relative;width:100%;height:100%;background:#fff;border-radius:calc(34 * var(--u));
   box-shadow:0 calc(30 * var(--u)) calc(60 * var(--u)) rgba(62,35,24,.16);overflow:hidden}
 .chatcard .head{height:calc(120 * var(--u));background:linear-gradient(120deg,var(--green),var(--green-2));
   display:flex;align-items:center;gap:calc(16 * var(--u));padding:0 calc(24 * var(--u))}
@@ -269,14 +269,14 @@ function cardScene(s) {
 function chatScene(s) {
   const bubs = s.bubbles || [{ t: 'عايز فيديو لمجالي', in: false }, { t: 'ابعته وأنا أعمله', in: true }];
   return `<div class="stage">
-    <div class="chatcard" data-in="0" data-anim="slideL" data-distance="160" data-dur="260" data-ease="power4.out">
+    <div class="chwrap"><div class="chatcard" data-in="0" data-anim="slideL" data-distance="160" data-dur="260" data-ease="power4.out">
       <div class="head"><span class="av">${esc((s.brand || 'ف').slice(0, 1))}</span>
         <div><div class="nm">${esc(s.brand || 'فريم')}</div><div class="st">متصل دلوقتي</div></div></div>
       <div class="body">
         ${bubs.map((b, i) => `<div class="bub ${b.in ? 'in' : 'out'}" data-in="${320 + i * 240}" data-anim="pop" data-dur="220" data-ease="back.out">${esc(b.t)}</div>`).join('')}
       </div>
       <div class="cta" data-in="${320 + bubs.length * 240}" data-anim="pop" data-dur="240" data-ease="back.out">${esc(s.cta || 'ابعت اسم مجالك')}</div>
-    </div>
+    </div></div>
     ${wordBlock(s.text, '#90EAAB', s.sub)}
     ${mascot}
   </div>`;
@@ -285,7 +285,7 @@ function chatScene(s) {
 function wallScene(s) {
   const tiles = (s.items || ['مطعم', 'عيادة', 'جيم', 'صالون', 'محل', 'تطبيق']).map((label, i) =>
     `<div class="tile"><div class="dot" data-in="${60 + i * 70}" data-anim="pop" data-dur="220" data-ease="back.out"
-        style="background:${Object.values(STYLE.domains)[i % 6].bg};border:calc(2 * var(--u)) solid rgba(62,35,24,.08)"></div>
+        style="background:${(function(d){return d.bg === '#FFFFFF' ? d.soft : d.bg})(Object.values(STYLE.domains)[i % 6])};border:calc(2 * var(--u)) solid rgba(62,35,24,.08)"></div>
       <span class="lbl">${esc(label)}</span></div>`).join('');
   return `<div class="stage">
     <div class="wallgrid">${tiles}</div>
