@@ -20,7 +20,13 @@ function withEngine(html) {
  * Renders a self-contained scene HTML into an MP4.
  * Chrome draws every frame at the exact timestamp, ffmpeg encodes them, then the audio is muxed in.
  */
-export async function renderVideo({ html, audioPath = null, fps = 30, width = 1080, height = 1920, onProgress = () => {} }) {
+export async function renderVideo({ html, audioPath = null, fps = 30, width = null, height = null, onProgress = () => {} }) {
+  // المقاس من الكومبوزيشن نفسه (١٦:٩ أو ٩:١٦) بدل ما نفترضه
+  if (!width || !height) {
+    const m = String(html).match(/data-width="(\d+)"[^>]*data-height="(\d+)"/) || [];
+    width = Number(m[1]) || 1080;
+    height = Number(m[2]) || 1920;
+  }
   if (!html || typeof html !== 'string') throw new Error('html مطلوب');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fream-'));
   const page = path.join(dir, 'scene.html');
