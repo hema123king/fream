@@ -185,6 +185,21 @@
       var p = dur <= 0 ? (time >= at ? 1 : 0) : Math.max(0, Math.min(1, (time - at) / dur));
       applyAnim(el, p);
     }
+    /* exit: data-out = مدة الخروج بالمللي قبل آخر المشهد */
+    var outs = document.querySelectorAll('[data-out]');
+    for (var oi = 0; oi < outs.length; oi++) {
+      var oel = outs[oi];
+      var osc = oel.closest('[data-start]');
+      var oStart = osc ? num(osc, 'data-start', 0) : 0;
+      var oDurScene = osc ? num(osc, 'data-duration', state.duration) : state.duration;
+      var oDur = num(oel, 'data-out', 400) / 1000;
+      var oAt = oStart + oDurScene - oDur;
+      var oq = oDur <= 0 ? 1 : Math.max(0, Math.min(1, (time - oAt) / oDur));
+      var odist = num(oel, 'data-out-distance', 0);
+      oel.style.opacity = String(1 - oq);
+      oel.style.transform = odist ? 'translateY(' + (odist * oq).toFixed(2) + 'px)' : 'none';
+    }
+
     var caps = document.querySelectorAll('.cap.karaoke');
     for (var k = 0; k < caps.length; k++) {
       var cap = caps[k];
