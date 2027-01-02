@@ -1105,8 +1105,7 @@ function persist() {
 }
 function snapshot() {
   if (!CUR) return;
-  var typed = document.getElementById('pname').value.trim();
-  CUR.name = typed || (CUR.name && CUR.name !== 'مشروع جديد' ? CUR.name : 'مشروع بدون اسم');
+  CUR.name = document.getElementById('pname').value.trim();
   CUR.desc = document.getElementById('desc').value;
   CUR.prompt = document.getElementById('prompt').value;
   CUR.code = document.getElementById('code').value;
@@ -1126,8 +1125,7 @@ function markDirty() {
   saveTimer = setTimeout(saveNow, 500);
 }
 function newProject(openIt) {
-  var n = projects.length + 1;
-  var p = { id: uid(), name: 'مشروع ' + String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }), desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() };
+  var p = { id: uid(), name: '', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() };
   projects.unshift(p);
   persist();
   renderProjects();
@@ -1168,7 +1166,7 @@ function renderProjects() {
     el.innerHTML = '<div class="prow"><div class="pnm"></div><div class="pmeta">' + meta + '</div></div>' +
       '<div class="pacts"><button class="mini" data-a="open">افتح</button><button class="mini" data-a="ren">غيّر الاسم</button>' +
       '<button class="mini" data-a="dup">انسخ</button><button class="mini del" data-a="del">امسح</button></div>';
-    el.querySelector('.pnm').textContent = p.name || 'مشروع بدون اسم';
+    el.querySelector('.pnm').textContent = p.name || 'من غير اسم';
     el.querySelector('[data-a="open"]').onclick = function () { openProject(p.id); };
     el.querySelector('[data-a="ren"]').onclick = function () {
       var v = prompt('اسم المشروع:', p.name || '');
@@ -1429,7 +1427,7 @@ document.getElementById('run').onclick = function () {
   updatePreviewBtn();
 };
 if (projects.length) { openProject(projects[0].id); }
-else { CUR = { id: uid(), name: 'مشروع ١', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() }; projects.unshift(CUR); persist(); }
+else { CUR = { id: uid(), name: '', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() }; projects.unshift(CUR); persist(); }
 applyCanvas();
 showWaiting();
 updatePreviewBtn();
