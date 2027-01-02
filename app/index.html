@@ -76,10 +76,17 @@ textarea[readonly]{background:#FBFCFE}
 .track i{position:absolute;inset:0 100% 0 0;background:#fff;border-radius:3px;transition:none}
 .tc{color:#fff;font-size:12px;font-family:var(--mono);opacity:.9;direction:ltr}
 .export{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.94);color:#1A73E8;font-weight:900;font-size:13.5px;
-  padding:9px 16px;border-radius:10px;display:flex;align-items:center;gap:8px;border:none;font-family:'TW';cursor:not-allowed}
-.export .dot{width:7px;height:7px;border-radius:50%;background:var(--orange,#F39A32)}
+  padding:9px 16px;border-radius:10px;display:flex;align-items:center;gap:8px;border:none;font-family:'TW';cursor:pointer}
+.export[disabled]{opacity:.65;cursor:default}
+.export .dot{width:7px;height:7px;border-radius:50%;background:#16A36A}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
 .err{font-size:12.5px;color:#B3261E;margin-top:10px;font-family:var(--mono);direction:ltr;text-align:left;white-space:pre-wrap}
+
+.dl{display:inline-flex;align-items:center;gap:8px;background:#16A36A;color:#fff;font-weight:900;font-size:13.5px;
+  padding:9px 16px;border-radius:10px;text-decoration:none;margin-top:2px}
+.dl:hover{background:#12945F}
+.note.busy{color:#1A73E8}
+.note.bad{color:#B3261E}
 
 /* templates + help */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
@@ -142,14 +149,14 @@ textarea[readonly]{background:#FBFCFE}
     <div class="step" style="padding:14px">
       <div class="prev">
         <iframe id="stage" title="معاينة"></iframe>
-        <button class="export" id="exp" title="الرندر على السيرفر — الخطوة الجاية"><span class="dot"></span>تصدير MP4</button>
+        <button class="export" id="exp" title="يبعت الكود للسيرفر ويرجّع MP4"><span class="dot"></span>تصدير MP4</button>
         <div class="pbar">
           <button class="pbtn" id="play"><div class="tri" id="pico"></div></button>
           <div class="track" id="track"><i id="fill"></i></div>
           <div class="tc" id="tc">00:00 / 00:00</div>
         </div>
       </div>
-      <div class="note">المعاينة بتشغّل الكود فعلًا بالمحرك، بنفس اللي هيحصل في الرندر. تصدير MP4 بيتشغّل لما طابور الرندر يتركّب.</div>
+      <div class="note" id="rnote">المعاينة بتشغّل الكود فعلًا بنفس محرك الرندر. «تصدير MP4» بيبعت الكود للسيرفر ويرجّعلك ملف جاهز للتحميل.</div>
     </div>
   </div>
 
@@ -404,10 +411,50 @@ document.getElementById('play').onclick = function () {
   playing = !playing; last = performance.now();
   pico.className = playing ? 'pause' : 'tri';
 };
-document.getElementById('exp').onclick = function () {
-  var n = document.querySelector('.note');
-  n.textContent = 'الرندر على السيرفر لسه مش موصول. المعاينة اللي فوق هي نفس المحرك بالظبط — اللي بيتشغّل هنا هو اللي هيطلع في الملف.';
-  n.style.color = '#1A73E8';
+/* ---------- تصدير ---------- */
+var WORKER = 'https://fream-render.hemaking474.workers.dev';
+var note = document.getElementById('rnote');
+var expBtn = document.getElementById('exp');
+function setNote(txt, cls) {
+  note.className = 'note' + (cls ? ' ' + cls : '');
+  note.innerHTML = txt;
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function poll(id) {
+  for (var i = 0; i < 200; i++) {
+    await sleep(3000);
+    var d = {};
+    try { d = await (await fetch(WORKER + '/status?id=' + id)).json(); } catch (e) {}
+    if (d.state === 'ready') {
+      setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">تحميل الفيديو (MP4)</a>');
+      expBtn.disabled = false;
+      return;
+    }
+    if (d.state === 'failed') {
+      setNote('الرندر فشل. شغّل الكود في المعاينة الأول — لو فيها خطأ صلّحه، وبعدها ابعت تاني.', 'bad');
+      expBtn.disabled = false;
+      return;
+    }
+    setNote(d.state === 'rendering' ? 'بيرندر… سيب الصفحة مفتوحة.' : 'في الطابور…', 'busy');
+  }
+  setNote('خد وقت أطول من المتوقع. جرّب تاني بعد شوية.', 'bad');
+  expBtn.disabled = false;
+}
+expBtn.onclick = async function () {
+  var code = document.getElementById('code').value;
+  if (!code.trim()) { setNote('خانة الكود فاضية.', 'bad'); return; }
+  expBtn.disabled = true;
+  setNote('بيبعت للطابور…', 'busy');
+  try {
+    var r = await fetch(WORKER + '/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) });
+    var d = await r.json();
+    if (!r.ok || !d.id) { setNote(d.error || 'الطابور مش راضي يستقبل الطلب.', 'bad'); expBtn.disabled = false; return; }
+    setNote('في الطابور…', 'busy');
+    poll(d.id);
+  } catch (e) {
+    setNote('مش قادر أوصل للسيرفر. اتأكد إن النت شغال وجرّب تاني.', 'bad');
+    expBtn.disabled = false;
+  }
 };
 document.getElementById('track').onclick = function (e) {
   var r = this.getBoundingClientRect();
