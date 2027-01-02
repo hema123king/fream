@@ -185,6 +185,16 @@
       var p = dur <= 0 ? (time >= at ? 1 : 0) : Math.max(0, Math.min(1, (time - at) / dur));
       applyAnim(el, p);
     }
+    /* hide: data-hide-at = يختفي العنصر بعد كذا مللي من بداية المشهد */
+    var hides = document.querySelectorAll('[data-hide-at]');
+    for (var hi = 0; hi < hides.length; hi++) {
+      var hel = hides[hi];
+      var hsc = hel.closest('[data-start]');
+      var hStart = hsc ? num(hsc, 'data-start', 0) : 0;
+      var hAt = hStart + num(hel, 'data-hide-at', 0) / 1000;
+      hel.style.display = time >= hAt ? 'none' : '';
+    }
+
     /* exit: data-out = مدة الخروج بالمللي قبل آخر المشهد */
     var outs = document.querySelectorAll('[data-out]');
     for (var oi = 0; oi < outs.length; oi++) {
