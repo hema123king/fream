@@ -83,7 +83,7 @@ textarea[readonly]{background:#FBFCFE}
 .chip.on i{box-shadow:0 0 0 2px #fff inset}
 
 /* preview */
-.prev{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;background:#0E1620}
+.prev{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;background:#0E1620;display:flex;align-items:center;justify-content:center}
 .prev iframe{width:100%;height:100%;border:0;display:block;background:#0E1620}
 .pbar{position:absolute;inset:auto 0 0 0;height:52px;background:linear-gradient(transparent,rgba(9,16,26,.74));
   display:flex;align-items:center;gap:12px;padding:0 16px;direction:ltr}
@@ -297,6 +297,35 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 #lockin::placeholder{color:#A79D86;letter-spacing:0;font-weight:400}
 #lockgo{margin-top:12px;width:100%}
 .lockerr{font-size:12.5px;color:#B3261E;margin-top:11px;line-height:1.8;min-height:18px}
+
+/* ---------- الدفعة الجديدة ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);background:#111;color:#fff;border:2px solid #111;
+  border-radius:14px;padding:11px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;z-index:99999;max-width:88vw;text-align:center;line-height:1.7}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:#B3261E}
+.delask{padding:4px 2px}
+.deltxt{font-size:13.5px;font-weight:900;margin-bottom:11px}
+.delrow{display:flex;gap:8px}
+.expbox{background:#FFFDF7;border:2px solid var(--ink);border-radius:18px;padding:14px}
+.expbar{height:12px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin-bottom:12px}
+.expbar i{display:block;height:100%;width:6%;background:#1A73E8;transition:width .4s}
+.exptxt{font-size:13px;font-weight:700;line-height:1.8;margin-bottom:10px}
+.expok{font-size:13.5px;font-weight:900;color:#0E7A4E;margin-bottom:10px}
+.expwarn{font-size:12.5px;color:#B3261E;line-height:1.8;margin-bottom:10px}
+
+/* كارت المشروع بهوية المنصة */
+.pcard{background:#FFFDF7;border:2px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);
+  padding:14px 14px 13px;margin-bottom:0;position:relative}
+.pcard.cur{background:#EAF2FE}
+.pcard.cur::after{content:'الحالي';position:absolute;top:-11px;inset-inline-start:14px;background:#1A73E8;color:#fff;
+  border:2px solid var(--ink);border-radius:9px;padding:1px 8px;font-size:10.5px;font-weight:900;box-shadow:2px 2px 0 var(--ink)}
+.prow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.pnm{font-size:15.5px;font-weight:900;line-height:1.4}
+.pmeta{font-size:11px;color:var(--mut2);line-height:1.7}
+.pacts{margin-top:11px;gap:7px}
+.pacts .mini{border-radius:11px;padding:7px 12px;font-size:12px}
+.pacts .mini[data-a="open"]{background:#1A73E8;color:#fff}
 </style></head>
 <body>
 <div id="lock">
@@ -374,11 +403,12 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
   <div class="topL"><span>الإصدار ١</span><div class="av">إب</div></div>
 </div>
 
+<div class="toast" id="toast"></div>
 <div class="wrap">
   <!-- ============ المحرر ============ -->
   <div class="view on" id="v-editor">
     <div class="projbar">
-      <input class="pname" id="pname" value="مشروع جديد" aria-label="اسم المشروع">
+      <input class="pname" id="pname" value="" placeholder="اسم المشروع" aria-label="اسم المشروع">
       <button class="mini" id="newproj">مشروع جديد</button>
     </div>
     <div class="sample" id="sample">
@@ -409,7 +439,8 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 
     <div class="step">
       <div class="head"><div class="num">٣</div><div class="lbl">الكود</div><span class="hint">HTML / CSS / JS</span>
-        <button class="mini" id="paste">لصق</button></div>
+        <button class="mini" id="paste">لصق</button>
+        <button class="mini" id="copycode">انسخ الكود</button></div>
       <textarea class="code" id="code" spellcheck="false" placeholder="الصق الكود هنا"></textarea>
       <div class="contract">بيتّشغّل زي ما هو: HTML + CSS + JS عادي، والرسم بالكود. مفيش مكتبات خارجية.</div>
       <div class="prep" id="prep"></div>
@@ -434,6 +465,18 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
     </div>
   </div>
 
+
+  <div class="view" id="v-export">
+    <div class="step" style="padding:18px">
+      <div class="head" style="margin-bottom:14px"><div class="lbl">التصدير</div><span class="hint" id="exsize">شورتس ٩:١٦</span></div>
+      <div class="expbox">
+        <div class="expbar"><i id="expfill"></i></div>
+        <div class="exptxt" id="exptxt">بيتجهّز…</div>
+        <div id="expdone"></div>
+      </div>
+      <button class="bigbtn" id="expback" style="margin-top:14px">رجوع للمحرر</button>
+    </div>
+  </div>
   <!-- ============ المشاريع ============ -->
   <div class="view" id="v-projects">
     <div class="step" style="padding:14px">
@@ -743,7 +786,7 @@ async function runCode(src) {
     '<style>@font-face{font-family:Tajawal;src:url(Tajawal-Regular.ttf)}@font-face{font-family:Tajawal;src:url(Tajawal-Bold.ttf);font-weight:700 900}' +
     'html,body{margin:0;background:#0E1620;overflow:hidden;font-family:Tajawal,sans-serif}' +
     'html{--W:' + CANVAS.w + 'px;--H:' + CANVAS.h + 'px;--S:' + Math.min(CANVAS.w, CANVAS.h) + 'px}' +
-    '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}' +
+    '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}html{display:flex;align-items:center;justify-content:center;height:100%}' +
     '</style></head><body>' +
     '<script>window.addEventListener("error",function(e){try{parent.postMessage({freamErr:{m:String(e.message||""),l:e.lineno||0,f:String(e.filename||"")}},"*")}catch(_){}});<\/script>';
   window.__codeStart = head.split('\n').length;
@@ -758,7 +801,7 @@ async function runCode(src) {
   }
   var doc = head + src +
     '<script src="fream.js"><\/script>' +
-    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=(document.documentElement.clientWidth||innerWidth)/' + CANVAS.w + ';document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);setInterval(fit,300);<\/script>' +
+    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=Math.min((document.documentElement.clientWidth||innerWidth)/' + CANVAS.w + ', (document.documentElement.clientHeight||innerHeight)/' + CANVAS.h + ');document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);setInterval(fit,300);<\/script>' +
     '</body></html>';
   stage.srcdoc = doc;
   var err = document.getElementById('err');
@@ -790,21 +833,35 @@ function setNote(txt, cls) {
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 async function poll(id) {
   var seenRender = false, last = '';
-  function show(txt, cls) { if (txt !== last) { last = txt; setNote(txt, cls); } }
+  function show(txt, cls) {
+    if (txt !== last) { last = txt; setNote(txt, cls); }
+    var et = document.getElementById('exptxt');
+    if (et) et.textContent = txt.replace(/<[^>]*>/g, '');
+  }
+  function prog(pct) { var f = document.getElementById('expfill'); if (f) f.style.width = Math.max(6, Math.min(100, pct)) + '%'; }
   for (var i = 0; i < 200; i++) {
     await sleep(3000);
     var d = null;
     try { d = await (await fetch(WORKER + '/status?id=' + id)).json(); } catch (e) { d = null; }
     if (!d || !d.state) continue;
     if (d.state === 'ready') {
+      prog(100);
       var m = d.motion;
       var longs = (m && m.longStretches) ? m.longStretches : [];
+      var linkTxt = longs.length ? 'حمّل برضه (MP4)' : 'تحميل الفيديو (MP4)';
+      var warnTxt = '';
       if (longs.length) {
         var parts = longs.map(function (s) { return 'من ' + s.from + ' لـ ' + s.to; }).join('، ');
-        setNote('الفيديو طلع، بس فيه ' + longs.length + ' جزء واقف من غير حركة (' + parts + ' ثانية). الأفضل تبعت البرومبت تاني يخلّي الحركة مستمرة. ' +
-          '<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">حمّل برضه (MP4)</a>', 'bad');
+        warnTxt = 'الفيديو طلع، بس فيه ' + longs.length + ' جزء واقف من غير حركة (' + parts + ' ثانية). الأفضل تبعت البرومبت تاني يخلّي الحركة مستمرة.';
+        setNote(warnTxt + ' <a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">' + linkTxt + '</a>', 'bad');
       } else {
-        setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">تحميل الفيديو (MP4)</a>');
+        setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">' + linkTxt + '</a>');
+      }
+      var ed = document.getElementById('expdone');
+      if (ed) {
+        ed.innerHTML = (warnTxt ? '<div class="expwarn">' + warnTxt + '</div>' : '<div class="expok">الفيديو جاهز.</div>') +
+          '<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">' + linkTxt + '</a>';
+        document.getElementById('exptxt').textContent = warnTxt ? 'خلص، بس فيه جزء واقف.' : 'خلص، الفيديو جاهز.';
       }
       expBtn.disabled = false;
       return;
@@ -816,6 +873,7 @@ async function poll(id) {
     }
     if (d.state === 'rendering' || d.state === 'publishing') {
       seenRender = true;
+      prog(60);
       show('بيرندر… سيب الصفحة مفتوحة.', 'busy');
     } else if (!seenRender) {
       show('في الطابور…', 'busy');
@@ -824,6 +882,22 @@ async function poll(id) {
   setNote('خد وقت أطول من المتوقع. جرّب تاني بعد شوية.', 'bad');
   expBtn.disabled = false;
 }
+function showExportScreen() {
+  document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('on'); });
+  document.getElementById('v-export').classList.add('on');
+  document.getElementById('expsize').textContent = CANVAS.w < CANVAS.h ? 'شورتس ٩:١٦' : 'عادي ١٦:٩';
+  var f = document.getElementById('expfill'); if (f) f.style.width = '6%';
+  document.getElementById('exptxt').textContent = 'بيبعت للطابور…';
+  document.getElementById('expdone').innerHTML = '';
+  window.scrollTo(0, 0);
+}
+document.getElementById('expback').onclick = function () {
+  document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('on'); });
+  document.getElementById('v-editor').classList.add('on');
+  document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('on'); });
+  document.querySelector('.tab[data-view="editor"]').classList.add('on');
+  window.scrollTo(0, 0);
+};
 expBtn.onclick = async function () {
   var code = document.getElementById('code').value;
   if (!code.trim()) { setNote('خانة الكود فاضية.', 'bad'); return; }
@@ -849,6 +923,7 @@ expBtn.onclick = async function () {
 };
 async function sendExport(code) {
   expBtn.disabled = true;
+  showExportScreen();
   setNote('بيبعت للطابور…', 'busy');
   try {
     var r = await fetch(WORKER + '/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, w: CANVAS.w, h: CANVAS.h }) });
@@ -890,7 +965,7 @@ function persist() {
 }
 function snapshot() {
   if (!CUR) return;
-  CUR.name = document.getElementById('pname').value.trim() || 'مشروع بدون اسم';
+  CUR.name = document.getElementById('pname').value.trim();
   CUR.desc = document.getElementById('desc').value;
   CUR.prompt = document.getElementById('prompt').value;
   CUR.code = document.getElementById('code').value;
@@ -910,7 +985,7 @@ function markDirty() {
   saveTimer = setTimeout(saveNow, 500);
 }
 function newProject(openIt) {
-  var p = { id: uid(), name: 'مشروع جديد', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() };
+  var p = { id: uid(), name: '', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() };
   projects.unshift(p);
   persist();
   renderProjects();
@@ -921,7 +996,7 @@ function openProject(id) {
   if (!p) return;
   CUR = p;
   CANVAS = { w: p.w || 1080, h: p.h || 1920 };
-  document.getElementById('pname').value = p.name || 'مشروع بدون اسم';
+  document.getElementById('pname').value = p.name || '';
   document.getElementById('desc').value = p.desc || '';
   document.getElementById('prompt').value = p.prompt || '';
   document.getElementById('code').value = p.code || '';
@@ -967,11 +1042,21 @@ function renderProjects() {
       projects.unshift(c); persist(); renderProjects();
     };
     el.querySelector('[data-a="del"]').onclick = function () {
-      if (!confirm('تمسح «' + (p.name || 'مشروع') + '»؟')) return;
-      projects = projects.filter(function (x) { return x.id !== p.id; });
-      persist();
-      if (CUR && CUR.id === p.id) { CUR = null; newProject(true); }
-      renderProjects();
+      var nm = p.name || 'مشروع بدون اسم';
+      var card = el;
+      card.innerHTML = '<div class="delask"><div class="deltxt">تمسح «' + nm + '»؟</div>' +
+        '<div class="delrow"><button class="mini del" data-a="yes">امسح</button><button class="mini" data-a="no">لا</button></div></div>';
+      card.querySelector('[data-a="no"]').onclick = function () { renderProjects(); };
+      card.querySelector('[data-a="yes"]').onclick = function () {
+        clearTimeout(saveTimer);
+        var wasCur = !!(CUR && CUR.id === p.id);
+        projects = projects.filter(function (x) { return x.id !== p.id; });
+        if (wasCur) CUR = null;
+        persist();
+        renderProjects();
+        if (wasCur) newProject(true);
+        toast('اتمسح «' + nm + '».');
+      };
     };
     box.appendChild(el);
   });
@@ -1017,6 +1102,39 @@ document.getElementById('paste').onclick = async function () {
   }
 };
 
+
+/* ---------- نسخ ---------- */
+function toast(txt, bad) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = txt;
+  t.className = 'toast on' + (bad ? ' bad' : '');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(function () { t.className = 'toast'; }, 2600);
+}
+function copyText(txt, okMsg) {
+  var val = (txt || '').trim();
+  if (!val) { toast('مفيش حاجة تتنسخ هنا لسه.', true); return; }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = val; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) toast(okMsg || 'اتنسخ.'); else toast('المتصفح رفض النسخ. اضغط مطوّل على النص واختار «نسخ».', true);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(function () { toast(okMsg || 'اتنسخ.'); }).catch(fallback);
+  } else { fallback(); }
+}
+document.getElementById('copy').onclick = function () {
+  copyText(document.getElementById('prompt').value, 'البرومبت اتنسخ. الصقه في أي موديل.');
+};
+document.getElementById('copycode').onclick = function () {
+  copyText(document.getElementById('code').value, 'الكود اتنسخ.');
+};
+
 /* ---------- boot ---------- */
 loadStore();
 document.getElementById('desc').addEventListener('input', markDirty);
@@ -1041,6 +1159,6 @@ applyCanvas();
 showWaiting();
 updatePreviewBtn();
 renderProjects();
-document.getElementById('pname').value = (CUR && CUR.name) || 'مشروع جديد';
+document.getElementById('pname').value = (CUR && CUR.name) || '';
 </script>
 </body></html>
