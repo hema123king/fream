@@ -30,6 +30,10 @@ body{padding-bottom:60px;overflow-x:hidden}
 .wrap{width:100%;max-width:880px;margin:0 auto;padding:26px 20px 0}
 .foot{max-width:880px;margin:8px auto 26px;padding:0 20px;text-align:center;font-size:13px}
 .foot a{color:#7A8AA0;text-decoration:none;border-bottom:1px dotted #C9D4E2;padding-bottom:2px}
+.sizes{display:flex;gap:8px;margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}
+.sz{flex:1;border:none;background:none;font-family:'TW';font-weight:700;font-size:14px;color:var(--muted);padding:11px 8px;border-radius:10px;cursor:pointer;min-height:44px}
+.sz.on{background:#EAF2FE;color:var(--blue)}
+@media (max-width:767px){.sz{font-size:13.5px;padding:12px 6px}}
 .view{display:none}
 .view.on{display:block}
 
@@ -66,7 +70,7 @@ textarea[readonly]{background:#FBFCFE}
 .chip.on i{box-shadow:0 0 0 2px #fff inset}
 
 /* preview */
-.prev{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0E1620}
+.prev{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0E1620}
 .prev iframe{width:100%;height:100%;border:0;display:block;background:#0E1620}
 .pbar{position:absolute;inset:auto 0 0 0;height:52px;background:linear-gradient(transparent,rgba(9,16,26,.74));
   display:flex;align-items:center;gap:12px;padding:0 16px;direction:ltr}
@@ -170,6 +174,10 @@ textarea[readonly]{background:#FBFCFE}
 <div class="wrap">
   <!-- ============ المحرر ============ -->
   <div class="view on" id="v-editor">
+    <div class="sizes" id="sizes">
+      <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
+      <button class="sz" data-w="1920" data-h="1080">عادي ١٦:٩</button>
+    </div>
     <div class="step">
       <div class="head"><div class="num">١</div><div class="lbl">اختر قالب واكتب فكرتك</div><span class="hint">جملتين كفاية</span></div>
       <div class="chips" id="chips"></div>
@@ -233,33 +241,33 @@ var TPL = [
             '- الخط: Tajawal Bold للعناوين.',
             '- المزاج: نضيف وهادي، شركة تقنية بتتكلم بثقة.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB;overflow:hidden}\n' +
-      '.t{font-size:118px;font-weight:900;color:#24364B}\n' +
-      '.sm{font-size:30px;font-weight:400;color:#5B7089;margin-top:14px}\n' +
-      '.k{width:220px;height:220px;border-radius:64px;background:#1A73E8;color:#fff;font-size:96px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 30px}\n' +
-      '.blob{position:absolute;width:780px;height:780px;border-radius:50%;background:#EAF2FE}\n' +
-      '.blob2{position:absolute;width:420px;height:420px;border-radius:50%;background:#DCE9FB}\n' +
-      '.rule{width:520px;height:12px;border-radius:6px;background:#1A73E8;margin:30px auto 0}</style>\n' +
+    code: '<style>.s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F4F7FB;overflow:hidden}\n' +
+      '.t{font-size:calc(var(--S)*.109);font-weight:900;color:#24364B;text-align:center;line-height:1.15}\n' +
+      '.sm{font-size:calc(var(--S)*.026);color:#5B7089;margin-top:calc(var(--S)*.013);text-align:center}\n' +
+      '.k{width:calc(var(--S)*.204);height:calc(var(--S)*.204);border-radius:calc(var(--S)*.059);background:#1A73E8;color:#fff;font-size:calc(var(--S)*.089);font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto calc(var(--S)*.028)}\n' +
+      '.blob{position:absolute;width:calc(var(--S)*.72);height:calc(var(--S)*.72);border-radius:50%;background:#EAF2FE}\n' +
+      '.blob2{position:absolute;width:calc(var(--S)*.39);height:calc(var(--S)*.39);border-radius:50%;background:#DCE9FB}\n' +
+      '.rule{width:calc(var(--S)*.48);height:calc(var(--S)*.011);border-radius:calc(var(--S)*.006);background:#1A73E8;margin:calc(var(--S)*.026) auto 0}</style>\n' +
       '<div id="root" data-duration="12">\n' +
       '<section class="s" data-start="0" data-duration="4">' +
-      '<div class="blob" data-parallax="1" style="left:-240px;top:-200px"></div>' +
-      '<div class="blob2" data-parallax="-1.3" style="right:-140px;bottom:-160px"></div>' +
+      '<div class="blob" data-parallax="5" style="left:-240px;top:-200px"></div>' +
+      '<div class="blob2" data-parallax="-6" style="right:-140px;bottom:-160px"></div>' +
       '<div style="position:relative;text-align:center">' +
       '<div class="k" data-in="0" data-dur="700" data-anim="pop" data-ease="back.out">ف</div>' +
       '<div class="t" data-in="350" data-dur="800" data-anim="rise">فريم موشن</div>' +
-      '<div class="rule" data-in="1100" data-dur="700" data-anim="grow"></div></div></section>\n' +
+      '<div class="rule" data-in="1100" data-dur="700" data-anim="grow"></div><div class="sm" data-in="2100" data-dur="700" data-anim="rise">اكتب وصفك، وخد فيديو</div><div class="sm" data-in="3000" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#9AAABF">بدون مونتاج</div></div></section>\n' +
       '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE">' +
-      '<div class="blob" data-parallax="-1.1" style="right:-280px;top:-220px;background:#DCE9FB"></div>' +
+      '<div class="blob" data-parallax="-5" style="right:-280px;top:-220px;background:#DCE9FB"></div>' +
       '<div style="position:relative;text-align:center">' +
       '<div class="t" style="color:#1A73E8" data-in="0" data-dur="800" data-anim="slide">فيديو من كود</div>' +
       '<div class="sm" data-in="700" data-dur="700" data-anim="rise">من غير مونتاج ولا برامج</div>' +
-      '<div class="rule" data-in="1900" data-dur="800" data-anim="grow" style="background:#24364B"></div></div></section>\n' +
+      '<div class="rule" data-in="1900" data-dur="800" data-anim="grow" style="background:#24364B"></div><div class="sm" data-in="2900" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#9AAABF">HTML بس</div></div></section>\n' +
       '<section class="s" data-start="8" data-duration="4" style="background:#24364B">' +
-      '<div class="blob" data-parallax="1.2" style="left:-220px;bottom:-280px;background:#2E445E"></div>' +
+      '<div class="blob" data-parallax="5.5" style="left:-220px;bottom:-280px;background:#2E445E"></div>' +
       '<div style="position:relative;text-align:center">' +
       '<div class="t" style="color:#fff" data-in="0" data-dur="900" data-anim="pop">فريم موشن</div>' +
       '<div class="sm" style="color:#B9C7D8" data-in="600" data-dur="700" data-anim="rise">اكتب الوصف وخلّي المنصة تعمل الفيديو</div>' +
-      '<div class="rule" data-in="1700" data-dur="900" data-anim="grow" style="background:#F39A32"></div></div></section>\n' +
+      '<div class="rule" data-in="1700" data-dur="900" data-anim="grow" style="background:#F39A32"></div><div class="sm" data-in="2700" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#8FA3BA">من الكود للفيديو</div></div></section>\n' +
       '</div>'
   },
   {
@@ -269,18 +277,18 @@ var TPL = [
             '- الخط: Tajawal Bold للأرقام.',
             '- المزاج: أرقام كبيرة وواضحة، لغة أعمال.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;background:#F4F7FB;overflow:hidden}\n' +
-      '.c{width:420px;height:280px;border-radius:28px;background:#fff;border:2px solid #E3EAF3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}\n' +
-      '.n{font-size:96px;font-weight:900;color:#16A36A}.l{font-size:28px;color:#7A8AA0}\n' +
-      '.blob{position:absolute;width:900px;height:900px;border-radius:50%;background:#E9F6F0}\n' +
-      '.cap{position:absolute;bottom:120px;right:0;left:0;text-align:center;font-size:44px;font-weight:900;color:#24364B}</style>\n' +
+    code: '<style>.s{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--S)*.037);background:#F4F7FB;overflow:hidden}\n' +
+      '.c{width:calc(var(--S)*.39);height:calc(var(--S)*.26);border-radius:calc(var(--S)*.026);background:#fff;border:2px solid #E3EAF3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--S)*.007)}\n' +
+      '.n{font-size:calc(var(--S)*.089);font-weight:900;color:#16A36A}.l{font-size:calc(var(--S)*.026);color:#7A8AA0}\n' +
+      '.blob{position:absolute;width:calc(var(--S)*.83);height:calc(var(--S)*.83);border-radius:50%;background:#E9F6F0}\n' +
+      '.cap{position:absolute;bottom:calc(var(--S)*.11);right:0;left:0;text-align:center;font-size:calc(var(--S)*.041);font-weight:900;color:#24364B}</style>\n' +
       '<div id="root" data-duration="8">\n' +
       '<section class="s" data-start="0" data-duration="8">' +
-      '<div class="blob" data-parallax="1.1" style="left:-320px;top:-260px"></div>' +
+      '<div class="blob" data-parallax="6" style="left:-320px;top:-260px"></div>' +
       '<div class="c" data-in="0" data-dur="700" data-anim="slide"><div class="n">٢٤</div><div class="l">بيزنس في شهر</div></div>' +
       '<div class="c" data-in="350" data-dur="700" data-anim="slide"><div class="n">٣×</div><div class="l">مشاهدات أكتر</div></div>' +
       '<div class="cap" data-in="2200" data-dur="700" data-anim="rise">في شهر واحد بس</div>' +
-      '<div class="cap" data-in="4200" data-dur="800" data-anim="rise" style="bottom:60px;font-size:30px;color:#7A8AA0">أرقام بتتكلم</div>' +
+      '<div class="cap" data-in="4200" data-dur="800" data-anim="rise" style="bottom:calc(var(--S)*.055);font-size:calc(var(--S)*.028);color:#7A8AA0">أرقام بتتكلم</div><div class="cap" data-in="6000" data-dur="800" data-anim="rise" style="bottom:calc(var(--S)*.037);font-size:calc(var(--S)*.02);color:#A9B6C6">فريم موشن</div>' +
       '</section></div>'
   },
   {
@@ -290,24 +298,25 @@ var TPL = [
             '- الخط: Tajawal Bold.',
             '- المزاج: قوي ومباشر، لقطة واحدة.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#24364B;overflow:hidden}\n' +
-      '.k{width:300px;height:300px;border-radius:88px;background:#F39A32;color:#fff;font-size:140px;font-weight:900;display:flex;align-items:center;justify-content:center}\n' +
-      '.n{margin-top:34px;font-size:64px;font-weight:900;color:#fff;text-align:center}\n' +
-      '.sm{margin-top:14px;font-size:28px;color:#B9C7D8;text-align:center}\n' +
-      '.ring{position:absolute;width:420px;height:420px;border-radius:50%;border:6px solid #F39A32;opacity:.5}\n' +
-      '.blob{position:absolute;width:760px;height:760px;border-radius:50%;background:#2E445E}</style>\n' +
+    code: '<style>.s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#24364B;overflow:hidden}\n' +
+      '.k{width:calc(var(--S)*.278);height:calc(var(--S)*.278);border-radius:calc(var(--S)*.081);background:#F39A32;color:#fff;font-size:calc(var(--S)*.13);font-weight:900;display:flex;align-items:center;justify-content:center}\n' +
+      '.n{margin-top:calc(var(--S)*.031);font-size:calc(var(--S)*.059);font-weight:900;color:#fff;text-align:center}\n' +
+      '.sm{margin-top:calc(var(--S)*.013);font-size:calc(var(--S)*.026);color:#B9C7D8;text-align:center}\n' +
+      '.ring{position:absolute;width:calc(var(--S)*.39);height:calc(var(--S)*.39);border-radius:50%;border:6px solid #F39A32;opacity:.5}\n' +
+      '.blob{position:absolute;width:calc(var(--S)*.7);height:calc(var(--S)*.7);border-radius:50%;background:#2E445E}</style>\n' +
       '<div id="root" data-duration="5">\n' +
       '<section class="s" data-start="0" data-duration="5">' +
-      '<div class="blob" data-parallax="1.3" style="right:-260px;bottom:-240px"></div>' +
+      '<div class="blob" data-parallax="6.5" style="right:-260px;bottom:-240px"></div>' +
       '<div style="position:relative;text-align:center">' +
       '<div class="ring" data-in="0" data-dur="1200" data-anim="pop" data-ease="sine.inOut" style="left:50%;top:50%;margin:-210px 0 0 -210px"></div>' +
       '<div class="k" data-in="0" data-dur="800" data-anim="pop" data-ease="back.out">ف</div>' +
       '<div class="n" data-in="500" data-dur="700" data-anim="rise">فريم موشن</div>' +
-      '<div class="sm" data-in="1600" data-dur="700" data-anim="rise">موشن جرافيك من الكود</div></div>' +
+      '<div class="sm" data-in="1600" data-dur="700" data-anim="rise">موشن جرافيك من الكود</div><div class="sm" data-in="2900" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#8FA3BA">فريم موشن</div></div>' +
       '</section></div>'
   }
 ];
 var SEL = 0;
+setTimeout(function () { applyCanvas(); }, 0);
 
 /* ---------- prompt ---------- */
 function buildPrompt(d, tpl) {
@@ -322,12 +331,13 @@ tpl.spec.join('\n'),
 '',
 'القواعد التقنية (إلزامية):',
 '1) ملف HTML واحد فيه CSS و JS، والرسم بالكود: مستطيلات ودواير ومسارات وخطوط. مفيش صور ولا عناصر جاهزة.',
-'2) الكادر 1920×1080، 30 إطار/ثانية.',
+'2) الكادر ' + CANVAS.w + '×' + CANVAS.h + ' (' + (CANVAS.w < CANVAS.h ? 'شورتس عمودي ٩:١٦' : 'عادي أفقي ١٦:٩') + ')، 30 إطار/ثانية.',
 '3) الرندر بيتحسب من دالة الوقت بس: <div id="root" data-duration="المدة"> وكل مشهد <section data-start="ثانية" data-duration="ثواني"> وكل عنصر متحرك data-in="مللي" data-dur="مللي" data-anim="rise|drop|slide|slideL|pop|grow|draw|wipe" data-ease="power4.out|expo.out|back.out|sine.inOut|linear" data-distance="بكسل". شريط تقدم: data-progress.',
 '4) ممنوع requestAnimationFrame أو Date.now أو setTimeout أو setInterval أو @keyframes أو transition أو أي مكتبة أو أي src خارجي.',
 '5) ممنوع أي إطار فاضي أو لحظة ساكنة: كل ثانية لازم يكون فيها عنصر ظاهر وبيتحرك، وأول فريم في كل مشهد فيه عنصر ظاهر.',
 '6) فلات 2D بس: ممنوع 3D وإيموجي وصور.',
 '7) كل كلمة عربية في نص واحد متواصل، ممنوع span لكل حرف.',
+'8) نفس الكود لازم يشتغل في المقاسين (عمودي وأفقي): استخدم var(--S) (أقصر ضلع في الكادر بالبكسل) في كل المقاسات، مثال font-size:calc(var(--S)*0.09) وwidth:calc(var(--S)*0.4). ممنوع مقاسات ثابتة بالبكسل للعناصر الكبيرة، وممنوع أي عنصر يخرج بره الكادر.',
 '',
 'أي كود مش متوافق مع القواعد دي المنصة بترفضه.'
   ].join('\n');
@@ -366,6 +376,23 @@ function selectTpl(i) {
   runCode(TPL[i].code);
 }
 
+/* ---------- المقاس ---------- */
+var CANVAS = { w: 1080, h: 1920 };
+function applyCanvas() {
+  var st = document.getElementById('stage');
+  document.querySelector('.prev').style.aspectRatio = CANVAS.w + ' / ' + CANVAS.h;
+  document.querySelectorAll('.sz').forEach(function (b) {
+    b.classList.toggle('on', +b.dataset.w === CANVAS.w);
+  });
+}
+document.querySelectorAll('.sz').forEach(function (b) {
+  b.onclick = function () {
+    CANVAS = { w: +b.dataset.w, h: +b.dataset.h };
+    applyCanvas();
+    refreshPrompt();
+    runCode(document.getElementById('code').value);
+  };
+});
 /* ---------- preview ---------- */
 var stage = document.getElementById('stage');
 var fill = document.getElementById('fill');
@@ -422,10 +449,11 @@ function runCode(src) {
   var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="' + base + '">' +
     '<style>@font-face{font-family:Tajawal;src:url(Tajawal-Regular.ttf)}@font-face{font-family:Tajawal;src:url(Tajawal-Bold.ttf);font-weight:700 900}' +
     'html,body{margin:0;background:#0E1620;overflow:hidden;font-family:Tajawal,sans-serif}' +
-    '#root{width:1920px;height:1080px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}' +
+    'html{--W:' + CANVAS.w + 'px;--H:' + CANVAS.h + 'px;--S:' + Math.min(CANVAS.w, CANVAS.h) + 'px}' +
+    '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}' +
     '</style></head><body>' + src +
     '<script src="fream.js"><\/script>' +
-    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=innerWidth/1920;document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);<\/script>' +
+    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=innerWidth/' + CANVAS.w + ';document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);<\/script>' +
     '</body></html>';
   stage.srcdoc = doc;
   var err = document.getElementById('err');
@@ -501,7 +529,7 @@ expBtn.onclick = async function () {
   expBtn.disabled = true;
   setNote('بيبعت للطابور…', 'busy');
   try {
-    var r = await fetch(WORKER + '/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) });
+    var r = await fetch(WORKER + '/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, w: CANVAS.w, h: CANVAS.h }) });
     var d = await r.json();
     if (!r.ok || !d.id) { setNote(d.error || 'الطابور مش راضي يستقبل الطلب.', 'bad'); expBtn.disabled = false; return; }
     setNote('في الطابور…', 'busy');
