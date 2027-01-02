@@ -56,6 +56,13 @@ textarea[readonly]{background:#FBFCFE}
 .go:active{transform:translateY(1px)}
 .go.ghost{background:#fff;color:var(--blue);border:1px solid #D6E5FB;box-shadow:none}
 
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{font-size:13.5px;font-weight:700;color:#5B7089;background:#F6F9FD;border:1px solid var(--line);
+  border-radius:20px;padding:7px 15px;cursor:pointer;font-family:'TW';display:flex;align-items:center;gap:7px}
+.chip i{width:9px;height:9px;border-radius:50%;display:block}
+.chip.on{background:#EAF2FE;border-color:#C9DDFB;color:var(--blue)}
+.chip.on i{box-shadow:0 0 0 2px #fff inset}
+
 /* preview */
 .prev{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0E1620}
 .prev iframe{width:100%;height:100%;border:0;display:block;background:#0E1620}
@@ -112,14 +119,15 @@ textarea[readonly]{background:#FBFCFE}
   <!-- ============ المحرر ============ -->
   <div class="view on" id="v-editor">
     <div class="step">
-      <div class="head"><div class="num">١</div><div class="lbl">اكتب فكرتك</div><span class="hint">جملتين كفاية</span></div>
+      <div class="head"><div class="num">١</div><div class="lbl">اختر قالب واكتب فكرتك</div><span class="hint">جملتين كفاية</span></div>
+      <div class="chips" id="chips"></div>
       <textarea class="desc" id="desc" placeholder="مثال: فيديو ٢٠ ثانية لمطعم برجر، ألوان دافية، يبدأ بلقطة للمنتج وبعدها الأسعار وعرض التوصيل.">فيديو ١٢ ثانية لمطعم برجر، ألوان دافية، يبدأ باسم المطعم وبعدها عرض السعر والتوصيل.</textarea>
     </div>
 
     <button class="go" id="mk">حوّله برومبت</button>
 
     <div class="step">
-      <div class="head"><div class="num">٢</div><div class="lbl">البرومبت</div><span class="hint">ابعته لأي موديل، وارجع بالكود</span>
+      <div class="head"><div class="num">٢</div><div class="lbl">البرومبت</div><span class="hint" id="pbadge">القالب: —</span>
         <button class="mini" id="copy">انسخ</button></div>
       <textarea class="prompt" id="prompt" readonly placeholder="اكتب فكرتك فوق واضغط «حوّله برومبت»."></textarea>
     </div>
@@ -210,19 +218,72 @@ document.querySelectorAll('.tab').forEach(function (b) {
   };
 });
 
+/* ---------- القوالب ---------- */
+var TPL = [
+  {
+    n: 'برومو فاتح', sw: '#1A73E8', d: 'ثلاث لقطات نص + لوجو في الآخر. ١٢ ثانية.',
+    spec: [
+      '- البالِت: #1A73E8 أساسي، #EAF2FE خلفية فاتحة، #24364B نص، #FFFFFF كروت.',
+      '- الخط: Tajawal Bold للعناوين (118px)، Regular للشرح (28px).',
+      '- أنواع المشاهد: لقطة لوجو + اسم، لقطة جملة على خلفية فاتحة، لقطة ختام على خلفية داكنة.',
+      '- الحركة: pop بـ back.out للوجو، rise بـ power4.out للنص، مسافة 40px.',
+      '- اللقطات كلها في النص، مفيش صور ولا أشكال مركبة.'
+    ],
+    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB}\n' +
+      '.t{font-size:118px;font-weight:900;color:#24364B}\n' +
+      '.k{width:220px;height:220px;border-radius:64px;background:#1A73E8;color:#fff;font-size:96px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 30px}</style>\n' +
+      '<section class="s" data-start="0" data-duration="4"><div style="text-align:center"><div class="k" data-in="0" data-dur="700" data-anim="pop" data-ease="back.out">ف</div>' +
+      '<div class="t" data-in="250" data-dur="700" data-anim="rise">فريم موشن</div></div></section>\n' +
+      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE"><div class="t" style="color:#1A73E8" data-in="0" data-dur="800" data-anim="slide">فيديو من كود</div></section>\n' +
+      '<section class="s" data-start="8" data-duration="4" style="background:#24364B"><div class="t" style="color:#fff" data-in="0" data-dur="900" data-anim="pop">فريم موشن</div></section>'
+  },
+  {
+    n: 'أرقام', sw: '#16A36A', d: 'بطاقتين أرقام بتدخل من اليمين. ٨ ثواني.',
+    spec: [
+      '- البالِت: #16A36A للأرقام، #F4F7FB خلفية، #24364B نص، #FFFFFF كروت بحدود #E3EAF3.',
+      '- الخط: Tajawal Bold للأرقام (96px)، Regular للتسمية (28px).',
+      '- أنواع المشاهد: لقطة واحدة فيها بطاقتين جانب بعض (420×280، نصف قطر 28).',
+      '- الحركة: slide من اليمين بـ power4.out، البطاقة التانية بتتأخر 180 مللي.',
+      '- الأرقام عربية-هندية (٢٤، ٣×).'
+    ],
+    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;background:#F4F7FB}\n' +
+      '.c{width:420px;height:280px;border-radius:28px;background:#fff;border:2px solid #E3EAF3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}\n' +
+      '.n{font-size:96px;font-weight:900;color:#16A36A}.l{font-size:28px;color:#7A8AA0}</style>\n' +
+      '<section class="s" data-start="0" data-duration="8">' +
+      '<div class="c" data-in="0" data-dur="700" data-anim="slide"><div class="n">٢٤</div><div class="l">بيزنس في شهر</div></div>' +
+      '<div class="c" data-in="180" data-dur="700" data-anim="slide"><div class="n">٣×</div><div class="l">مشاهدات أكتر</div></div>' +
+      '</section>'
+  },
+  {
+    n: 'لوجو', sw: '#F39A32', d: 'لوجو بيدخل ويستقر. ٥ ثواني.',
+    spec: [
+      '- البالِت: #24364B خلفية داكنة، #F39A32 للوجو، #FFFFFF للنص.',
+      '- الخط: Tajawal Bold (64px) للاسم، اللوجو حرف واحد 140px.',
+      '- أنواع المشاهد: لقطة واحدة: اللوجو فوق والاسم تحته، في النص.',
+      '- الحركة: pop بـ back.out للوجو (800 مللي)، rise للاسم بعد 400 مللي.',
+      '- مدة قصيرة ٥ ثواني، مفيش كابشن.'
+    ],
+    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#24364B}\n' +
+      '.k{width:300px;height:300px;border-radius:88px;background:#F39A32;color:#fff;font-size:140px;font-weight:900;display:flex;align-items:center;justify-content:center}\n' +
+      '.n{margin-top:34px;font-size:64px;font-weight:900;color:#fff;text-align:center}</style>\n' +
+      '<section class="s" data-start="0" data-duration="5"><div style="text-align:center">' +
+      '<div class="k" data-in="0" data-dur="800" data-anim="pop" data-ease="back.out">ف</div>' +
+      '<div class="n" data-in="400" data-dur="700" data-anim="rise">فريم موشن</div></div></section>'
+  }
+];
+var SEL = 0;
+
 /* ---------- prompt ---------- */
-function buildPrompt(desc) {
+function buildPrompt(desc, tpl) {
   var d = (desc || '').trim();
   return [
-'اصنع فيديو موشن جرافيك واحد بصيغة ملف HTML واحد. مفيش شرح، الكود بس.',
+'اصنع فيديو موشن جرافيك واحد بصيغة ملف HTML واحد، بالقالب اللي تحت بالحرف. مفيش شرح، الكود بس.',
 '',
 'الوصف:',
 '«' + d + '»',
 '',
-'المواصفات:',
-'- المقاس 1920×1080، 30 إطار في الثانية، المدة من الوصف.',
-'- فلات 2D: مستطيلات ودواير ومسارات. ممنوع 3D، ممنوع إيموجي، ممنوع صور.',
-'- الخط Tajawal، عربي RTL، وكل كلمة عربية في نص واحد متواصل.',
+'القالب: ' + tpl.n,
+tpl.spec.join('\n'),
 '',
 'العقد (لازم يتحقق حرفيًا):',
 '1) <div id="root" data-duration="المدة بالثواني"> فيه كل حاجة.',
@@ -230,6 +291,8 @@ function buildPrompt(desc) {
 '3) كل عنصر متحرك: data-in="مللي" data-dur="مللي" data-anim="rise|drop|slide|slideL|pop|grow|draw|wipe" data-ease="power4.out|expo.out|back.out|sine.inOut" data-distance="بكسل".',
 '4) شريط تقدم: data-progress. كابشن كاريوكي: class="cap karaoke" وجواه span.w لكل كلمة.',
 '5) الحركة كلها من fream.seek(t). ممنوع requestAnimationFrame أو Date.now أو setTimeout أو @keyframes أو transition أو أي مكتبة أو أي src خارجي.',
+'6) المقاس 1920×1080، 30 إطار/ثانية، فلات 2D بس: مستطيلات ودواير ومسارات. ممنوع 3D وإيموجي وصور.',
+'7) كل كلمة عربية في نص واحد متواصل، ممنوع span لكل حرف.',
 '',
 'استخدم الأفكار دي:',
 '- composition: المشهد شجرة على خط زمني مطلق.',
@@ -240,11 +303,11 @@ function buildPrompt(desc) {
 'كل عنصر لازم يتحرك. مفيش إطار ساكن.'
   ].join('\n');
 }
-document.getElementById('mk').onclick = function () {
-  var p = document.getElementById('prompt');
-  p.value = buildPrompt(document.getElementById('desc').value);
-  p.scrollTop = 0;
-};
+function refreshPrompt() {
+  document.getElementById('prompt').value = buildPrompt(document.getElementById('desc').value, TPL[SEL]);
+  document.getElementById('pbadge').textContent = 'القالب: ' + TPL[SEL].n;
+}
+document.getElementById('mk').onclick = refreshPrompt;
 document.getElementById('copy').onclick = function () {
   var p = document.getElementById('prompt'), b = this;
   if (!p.value) return;
@@ -253,6 +316,26 @@ document.getElementById('copy').onclick = function () {
     setTimeout(function () { b.textContent = 'انسخ'; b.classList.remove('done'); }, 1600);
   });
 };
+
+/* ---------- chips ---------- */
+function renderChips() {
+  var box = document.getElementById('chips');
+  box.innerHTML = '';
+  TPL.forEach(function (t, i) {
+    var c = document.createElement('button');
+    c.className = 'chip' + (i === SEL ? ' on' : '');
+    c.innerHTML = '<i style="background:' + t.sw + '"></i>' + t.n;
+    c.onclick = function () { selectTpl(i); };
+    box.appendChild(c);
+  });
+}
+function selectTpl(i) {
+  SEL = i;
+  renderChips();
+  document.getElementById('code').value = TPL[i].code;
+  refreshPrompt();
+  runCode(TPL[i].code);
+}
 
 /* ---------- preview ---------- */
 var stage = document.getElementById('stage');
@@ -308,8 +391,6 @@ function runCode(src) {
   stage.onload = function () {
     var w = stage.contentWindow;
     try {
-      dur = (w.fream && w.fream.duration && w.fream.duration()) || 8;
-      if (!dur) { dur = 8; }
       w.fream.collect();
       dur = w.fream.duration() || 8;
       tNow = 0; playing = true; last = performance.now();
@@ -334,52 +415,22 @@ document.getElementById('track').onclick = function (e) {
   tNow = Math.max(0, Math.min(1, p)) * dur;
 };
 
-/* ---------- templates ---------- */
-var TPL = [
-  { n: 'برومو فاتح', d: 'ثلاث لقطات نص + لوجو في الآخر. ١٢ ثانية.',
-    sw: ['#1A73E8', '#EAF2FE', '#24364B'],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB}\n' +
-      '.t{font-size:118px;font-weight:900;color:#24364B}\n' +
-      '.k{width:220px;height:220px;border-radius:64px;background:#1A73E8;color:#fff;font-size:96px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 30px}</style>\n' +
-      '<section class="s" data-start="0" data-duration="4"><div style="text-align:center"><div class="k" data-in="0" data-dur="700" data-anim="pop">ف</div>' +
-      '<div class="t" data-in="250" data-dur="700" data-anim="rise">فريم موشن</div></div></section>\n' +
-      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE"><div class="t" style="color:#1A73E8" data-in="0" data-dur="800" data-anim="slide">فيديو من كود</div></section>\n' +
-      '<section class="s" data-start="8" data-duration="4" style="background:#24364B"><div class="t" style="color:#fff" data-in="0" data-dur="900" data-anim="pop">فريم موشن</div></section>' },
-  { n: 'أرقام', d: 'بطاقتين أرقام بتدخل من اليمين. ٨ ثانية.',
-    sw: ['#16A36A', '#F4F7FB', '#24364B'],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;background:#F4F7FB}\n' +
-      '.c{width:420px;height:280px;border-radius:28px;background:#fff;border:2px solid #E3EAF3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}\n' +
-      '.n{font-size:96px;font-weight:900;color:#16A36A}.l{font-size:28px;color:#7A8AA0}</style>\n' +
-      '<section class="s" data-start="0" data-duration="8">' +
-      '<div class="c" data-in="0" data-dur="700" data-anim="slide"><div class="n">٢٤</div><div class="l">بيزنس في شهر</div></div>' +
-      '<div class="c" data-in="180" data-dur="700" data-anim="slide"><div class="n">٣×</div><div class="l">مشاهدات أكتر</div></div>' +
-      '</section>' },
-  { n: 'لوجو', d: 'لوجو بيدخل ويستقر. ٥ ثواني.',
-    sw: ['#F39A32', '#24364B', '#F4F7FB'],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#24364B}\n' +
-      '.k{width:300px;height:300px;border-radius:88px;background:#F39A32;color:#fff;font-size:140px;font-weight:900;display:flex;align-items:center;justify-content:center}\n' +
-      '.n{margin-top:34px;font-size:64px;font-weight:900;color:#fff;text-align:center}</style>\n' +
-      '<section class="s" data-start="0" data-duration="5"><div style="text-align:center">' +
-      '<div class="k" data-in="0" data-dur="800" data-anim="pop" data-ease="back.out">ف</div>' +
-      '<div class="n" data-in="400" data-dur="700" data-anim="rise">فريم موشن</div></div></section>' }
-];
+/* ---------- templates tab ---------- */
 var grid = document.getElementById('tplgrid');
-TPL.forEach(function (t) {
+TPL.forEach(function (t, i) {
   var el = document.createElement('div');
   el.className = 'tpl';
-  el.innerHTML = '<h3>' + t.n + '</h3><p>' + t.d + '</p><div class="sw">' +
-    t.sw.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('') + '</div>';
+  el.innerHTML = '<h3>' + t.n + '</h3><p>' + t.d + '</p><div class="sw"><span style="background:' + t.sw + '"></span>' +
+    '<span style="background:#F4F7FB"></span><span style="background:#24364B"></span></div>';
   el.onclick = function () {
-    document.getElementById('code').value = t.code;
     document.querySelector('.tab[data-view="editor"]').click();
-    runCode(t.code);
+    selectTpl(i);
   };
   grid.appendChild(el);
 });
 
 /* ---------- boot ---------- */
-document.getElementById('code').value = TPL[0].code;
-document.getElementById('prompt').value = buildPrompt(document.getElementById('desc').value);
-runCode(TPL[0].code);
+renderChips();
+selectTpl(0);
 </script>
 </body></html>
