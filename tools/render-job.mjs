@@ -66,3 +66,43 @@ execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-framerate'
   '-i', path.join(dir, 'f%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
   '-movflags', '+faststart', out], { stdio: 'inherit' });
 console.log('rendered', out, dur + 's', frames + ' frames', W + 'x' + H, fs.statSync(out).size + ' bytes');
+
+/* ---- حركة مستمرة: قياس من البيكسلات على الملف النهائي ---- */
+function analyzeMotion(file, fpsA = 2, size = 48, maxDiff = 16, minStill = 1.2) {
+  const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file,
+    '-vf', `fps=${fpsA},scale=${size}:${size}`, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+    { maxBuffer: 512 * 1024 * 1024 });
+  const px = size * size, n = Math.floor(raw.length / px);
+  const fr = [];
+  for (let i = 0; i < n; i++) fr.push(raw.subarray(i * px, (i + 1) * px));
+  const diffs = [];
+  for (let i = 1; i < fr.length; i++) {
+    let max = 0, sum = 0;
+    for (let k = 0; k < px; k++) { const d = Math.abs(fr[i][k] - fr[i - 1][k]); if (d > max) max = d; sum += d; }
+    diffs.push({ t: i / fpsA, max, mean: sum / px });
+  }
+  const stretches = [];
+  let cur = null;
+  for (const d of diffs) {
+    if (d.max <= maxDiff) {
+      const from = d.t - 1 / fpsA;
+      if (!cur) cur = { from, to: d.t }; else cur.to = d.t;
+    } else if (cur) { stretches.push(cur); cur = null; }
+  }
+  if (cur) stretches.push(cur);
+  const r2 = (x) => +x.toFixed(2);
+  return {
+    dur: n / fpsA, step: 1 / fpsA, maxDiff,
+    stillShare: +(diffs.filter(d => d.max <= maxDiff).length / Math.max(1, diffs.length)).toFixed(3),
+    maxStill: r2(stretches.reduce((a, s) => Math.max(a, s.to - s.from), 0)),
+    stretches: stretches.map(s => ({ from: r2(s.from), to: r2(s.to), len: r2(s.to - s.from) })),
+    longStretches: stretches.filter(s => s.to - s.from >= minStill).map(s => ({ from: r2(s.from), to: r2(s.to), len: r2(s.to - s.from) }))
+  };
+}
+try {
+  const motion = analyzeMotion(out);
+  fs.writeFileSync(path.join(repo, 'renders', id + '.json'), JSON.stringify(motion));
+  console.log('motion', JSON.stringify(motion));
+} catch (e) {
+  console.log('motion analysis failed:', String(e && e.message).slice(0, 200));
+}
