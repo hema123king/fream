@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl" class="locked"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فريم موشن</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231A73E8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%81%3C/text%3E%3C/svg%3E">
@@ -279,8 +279,89 @@ textarea.desc::placeholder,textarea.prompt::placeholder,textarea.code::placehold
 .bigbtn.exp .dot{width:7px;height:7px;border-radius:50%;background:#1A73E8;display:inline-block}
 .bigbtn[disabled]{opacity:.6}
 #run.dirty{background:#FFF3E0;color:#8A4A05}
+
+/* ---------- قفل بكلمة سر ---------- */
+html.locked .top,html.locked .wrap,html.locked .foot{display:none}
+#lock{display:none}
+html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;
+  background-color:#FBF5E6;background-image:radial-gradient(#DCD1B4 1.5px,transparent 1.5px);background-size:16px 16px;padding:20px}
+.lockcard{width:100%;max-width:360px;background:#fff;border:2px solid #111;border-radius:26px;
+  box-shadow:5px 5px 0 #111;padding:22px 18px 20px;text-align:center}
+.lockmark{width:52px;height:52px;border-radius:16px;background:#1A73E8;border:2px solid #111;
+  box-shadow:3px 3px 0 #111;color:#fff;font-weight:900;font-size:24px;display:flex;align-items:center;
+  justify-content:center;margin:0 auto 14px}
+.lockttl{font-size:20px;font-weight:900;margin-bottom:5px}
+.locksub{font-size:12.5px;color:#6E6656;line-height:1.8;margin-bottom:16px}
+#lockin{width:100%;font-family:'TW';font-weight:700;font-size:15px;text-align:center;letter-spacing:1px;
+  background:#FFFDF7;border:2px solid #111;border-radius:14px;padding:12px 14px;color:#111;min-height:48px}
+#lockin::placeholder{color:#A79D86;letter-spacing:0;font-weight:400}
+#lockgo{margin-top:12px;width:100%}
+.lockerr{font-size:12.5px;color:#B3261E;margin-top:11px;line-height:1.8;min-height:18px}
 </style></head>
 <body>
+<div id="lock">
+  <div class="lockcard">
+    <div class="lockmark">ف</div>
+    <div class="lockttl">المنصة خاصة</div>
+    <div class="locksub">اكتب كلمة السر عشان تدخل على فريم موشن.</div>
+    <input id="lockin" type="password" inputmode="text" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
+    <button class="bigbtn blue" id="lockgo">دخول</button>
+    <div class="lockerr" id="lockerr"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var LOCK_HASH = '1661a2d9c092237bb55464e32f89b014f92d75e490a77db4f8ab4a22d461140e';
+  var LOCK_TOKEN = 'f376524849d627299ec1c2e3b7353e75';
+  var box = document.getElementById('lock'), inp = document.getElementById('lockin'), errEl = document.getElementById('lockerr');
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function sha(txt) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('nocrypto'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(hex);
+  }
+  function stripKey() {
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.has('k')) {
+        u.searchParams.delete('k');
+        history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+      }
+    } catch (e) {}
+  }
+  function unlock(save) {
+    if (save) { try { localStorage.setItem('fream.lock', LOCK_TOKEN); } catch (e) {} }
+    stripKey();
+    document.documentElement.classList.remove('locked');
+    box.style.display = 'none';
+  }
+  function fail(msg) { errEl.textContent = msg; }
+  var key = null;
+  try { key = new URL(location.href).searchParams.get('k'); } catch (e) {}
+  var saved = null;
+  try { saved = localStorage.getItem('fream.lock'); } catch (e) {}
+  if (saved === LOCK_TOKEN) { unlock(false); }
+  else {
+    document.documentElement.classList.add('locked');
+    if (key) {
+      sha(key).then(function (h) {
+        if (h === LOCK_HASH) unlock(true);
+        else fail('اللينك ده مش مظبوط. اكتب كلمة السر.');
+      }).catch(function () { fail('المتصفح مش قادر يتحقق. افتح اللينك في كروم أو سفاري.'); });
+    }
+  }
+  function submit() {
+    var v = (inp.value || '').trim();
+    if (!v) { fail('اكتب كلمة السر الأول.'); return; }
+    errEl.textContent = '';
+    sha(v).then(function (h) {
+      if (h === LOCK_HASH) { unlock(true); inp.value = ''; }
+      else { fail('كلمة السر غلط. جرّب تاني.'); inp.value = ''; inp.focus(); }
+    }).catch(function () { fail('المتصفح مش قادر يتحقق. افتح اللينك في كروم أو سفاري.'); });
+  }
+  document.getElementById('lockgo').onclick = submit;
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+})();
+</script>
 <div class="top">
   <div class="brand">
     <div class="mark">ف</div>
