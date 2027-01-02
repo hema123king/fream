@@ -12,8 +12,8 @@ if (!id || !b64) { console.error('usage: render-job.mjs <id> <code-base64> [w] [
 const repo = process.cwd();
 const code = Buffer.from(b64, 'base64').toString('utf8');
 const engine = fs.readFileSync(path.join(repo, 'app', 'fream.js'), 'utf8');
-const fontR = 'file://' + path.join(repo, 'app', 'Tajawal-Regular.ttf');
-const fontB = 'file://' + path.join(repo, 'app', 'Tajawal-Bold.ttf');
+const fontR = 'data:font/ttf;base64,' + fs.readFileSync(path.join(repo, 'app', 'Tajawal-Regular.ttf')).toString('base64');
+const fontB = 'data:font/ttf;base64,' + fs.readFileSync(path.join(repo, 'app', 'Tajawal-Bold.ttf')).toString('base64');
 
 function guessDur(src) {
   let max = 0;
@@ -31,8 +31,8 @@ if (!/id=["']root["']/.test(body)) body = `<div id="root" data-duration="${guess
 
 const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <style>
-@font-face{font-family:Tajawal;src:url("${fontR}")}
-@font-face{font-family:Tajawal;src:url("${fontB}");font-weight:700 900}
+@font-face{font-family:Tajawal;src:url("${fontR}") format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:Tajawal;src:url("${fontB}") format('truetype');font-weight:700 900;font-display:block}
 html,body{margin:0;background:#F4F7FB;overflow:hidden;font-family:Tajawal,sans-serif}
 html{--W:${W}px;--H:${H}px;--S:${Math.min(W, H)}px}
 #root{width:${W}px;height:${H}px;position:relative;overflow:hidden;background:#F4F7FB}
@@ -46,7 +46,15 @@ const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-dev-s
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
 await page.goto('file:///tmp/job.html', { waitUntil: 'load' });
-await page.evaluate(() => document.fonts.ready);
+await page.evaluate(async () => {
+  try {
+    await document.fonts.load('400 40px Tajawal', 'نص');
+    await document.fonts.load('900 40px Tajawal', 'نص');
+  } catch (e) {}
+  await document.fonts.ready;
+});
+const fontOk = await page.evaluate(() => document.fonts.check('900 40px Tajawal'));
+console.log('font ready:', fontOk);
 await page.evaluate(() => window.fream.collect());
 const dur = await page.evaluate(() => window.fream.duration() || 8);
 const fps = 30;
