@@ -329,7 +329,7 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 
 .subcard{background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);
   padding:13px 15px;font-size:13.5px;font-weight:700;line-height:1.8;margin-bottom:14px;color:#111}
-.themebar{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid var(--ink);border-radius:18px;
+.themebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:2px solid var(--ink);border-radius:18px;
   box-shadow:3px 3px 0 var(--ink);padding:9px 12px;margin-bottom:14px}
 .thlbl{font-size:12px;font-weight:900;color:#111;margin-inline-end:2px}
 .th{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid #111;box-shadow:2px 2px 0 #111;cursor:pointer;padding:0}
@@ -338,6 +338,22 @@ html[data-accent="7C4DFF"]{--blue:#7C4DFF;--blue2:#6B3BE8}
 html[data-accent="0E9F6E"]{--blue:#0E9F6E;--blue2:#0B8A5F}
 html[data-accent="D6285B"]{--blue:#D6285B;--blue2:#BC1F4E}
 html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
+html[data-accent="E8590C"]{--blue:#E8590C;--blue2:#C94A08}
+html[data-accent="B5179E"]{--blue:#B5179E;--blue2:#97127F}
+html[data-accent="0B7285"]{--blue:#0B7285;--blue2:#095C6B}
+
+/* ---------- حسابي ---------- */
+.av{cursor:pointer;font-family:'TW'}
+.accrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acclbl{font-size:13.5px;font-weight:900}
+.acchint{font-size:11.5px;color:var(--mut2);line-height:1.8;margin-top:7px}
+.accsec{font-size:12.5px;font-weight:900;margin:16px 0 8px;padding-top:12px;border-top:2px solid #111}
+.accin{width:100%;font-family:'TW';font-size:13.5px;font-weight:700;background:#FFFDF7;border:2px solid var(--ink);
+  border-radius:13px;padding:11px 13px;color:#111;margin-bottom:8px;min-height:44px}
+.accin::placeholder{color:#A79D86;font-weight:400}
+.lockrem{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:700;
+  color:#3D5170;margin:12px 0 2px;cursor:pointer}
+.lockrem input{width:18px;height:18px;accent-color:#1A73E8}
 </style></head>
 <body>
 <div id="lock">
@@ -346,6 +362,7 @@ html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
     <div class="lockttl">المنصة خاصة</div>
     <div class="locksub">اكتب كلمة السر عشان تدخل على فريم موشن.</div>
     <input id="lockin" type="password" inputmode="text" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
+    <label class="lockrem"><input type="checkbox" id="lockrem" checked> احفظني على الجهاز</label>
     <button class="bigbtn blue" id="lockgo">دخول</button>
     <div class="lockerr" id="lockerr"></div>
   </div>
@@ -353,6 +370,7 @@ html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
 <script>
 (function () {
   var LOCK_HASH = '1661a2d9c092237bb55464e32f89b014f92d75e490a77db4f8ab4a22d461140e';
+  try { var ov = localStorage.getItem('fream.lock.hash'); if (ov) LOCK_HASH = ov; } catch (e) {}
   var LOCK_TOKEN = 'f376524849d627299ec1c2e3b7353e75';
   var box = document.getElementById('lock'), inp = document.getElementById('lockin'), errEl = document.getElementById('lockerr');
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
@@ -370,7 +388,11 @@ html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
     } catch (e) {}
   }
   function unlock(save) {
-    if (save) { try { localStorage.setItem('fream.lock', LOCK_TOKEN); } catch (e) {} }
+    var remember = true;
+    var cb = document.getElementById('lockrem');
+    if (cb) remember = !!cb.checked;
+    if (save && remember) { try { localStorage.setItem('fream.lock', LOCK_TOKEN); } catch (e) {} }
+    if (save && !remember) { try { localStorage.removeItem('fream.lock'); } catch (e) {} }
     stripKey();
     document.documentElement.classList.remove('locked');
     box.style.display = 'none';
@@ -412,7 +434,7 @@ html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
       <button class="tab" data-view="projects">المشاريع</button>
     </div>
   </div>
-  <div class="topL"><span>الإصدار ١</span><div class="av">إب</div></div>
+  <div class="topL"><span>الإصدار ١</span><button class="av" id="acct" aria-label="حسابي">إب</button></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -440,6 +462,9 @@ html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
       <button class="th" data-accent="0E9F6E" style="--c:#0E9F6E" aria-label="أخضر"></button>
       <button class="th" data-accent="D6285B" style="--c:#D6285B" aria-label="أحمر"></button>
       <button class="th" data-accent="111111" style="--c:#111111" aria-label="أسود"></button>
+      <button class="th" data-accent="E8590C" style="--c:#E8590C" aria-label="برتقالي"></button>
+      <button class="th" data-accent="B5179E" style="--c:#B5179E" aria-label="موف"></button>
+      <button class="th" data-accent="0B7285" style="--c:#0B7285" aria-label="تركواز"></button>
     </div>
     <div class="sizes" id="sizes">
       <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
@@ -496,6 +521,45 @@ html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
         <div id="expdone"></div>
       </div>
       <button class="bigbtn" id="expback" style="margin-top:14px">رجوع للمحرر</button>
+    </div>
+  </div>
+
+  <div class="view" id="v-account">
+    <div class="step" style="padding:16px">
+      <div class="head" style="margin-bottom:14px"><div class="lbl">حسابي</div><span class="hint">إعدادات الجهاز ده</span></div>
+
+      <div class="accrow">
+        <div class="acclbl">«احفظني على الجهاز»</div>
+        <button class="mini" id="remember">مفعّل</button>
+      </div>
+      <div class="acchint">لما يبقى مفعّل، الجهاز بيفضل داخل من غير ما يطلب كلمة السر.</div>
+
+      <div class="accsec">كلمة السر</div>
+      <input class="accin" id="pwcur" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password">
+      <input class="accin" id="pwnew" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+      <input class="accin" id="pwnew2" type="password" placeholder="اكتبها تاني" autocomplete="new-password">
+      <button class="bigbtn blue" id="pwgo" style="margin-top:10px">غيّر كلمة السر</button>
+      <div class="acchint" id="pwnote">التغيير بيتم على الجهاز ده بس — الأجهزة التانية هتفضل بكلمة السر القديمة.</div>
+
+      <div class="accsec">مفتاح Google AI Studio</div>
+      <input class="accin" id="keyin" type="password" placeholder="الصق المفتاح هنا" autocomplete="off">
+      <div class="accrow" style="margin-top:10px">
+        <button class="mini blue" id="keysave">حفظ المفتاح</button>
+        <button class="mini del" id="keydel">امسح المفتاح</button>
+      </div>
+      <div class="acchint" id="keystate">مفيش مفتاح محفوظ.</div>
+
+      <div class="accsec">لينك الدخول بضغطة</div>
+      <button class="mini blue" id="linkcopy">انسخ لينك الدخول</button>
+      <div class="acchint" id="linknote">اللينك بيتعمل من كلمة السر المحفوظة على الجهاز.</div>
+
+      <div class="accsec">الجهاز</div>
+      <button class="mini" id="signout">تسجيل الخروج من الجهاز ده</button>
+      <div style="height:10px"></div>
+      <button class="mini del" id="delacct">حذف الحساب</button>
+      <div class="acchint">حذف الحساب بيمسح من الجهاز: المشاريع، مفتاح AI Studio، كلمة السر المحفوظة، واللون — وبيرجّعك لشاشة القفل. مفيش رجوع بعدها.</div>
+
+      <button class="bigbtn" id="acctback" style="margin-top:16px">رجوع</button>
     </div>
   </div>
   <!-- ============ المشاريع ============ -->
@@ -1218,6 +1282,115 @@ document.getElementById('copycode').onclick = function () {
     };
   });
 })();
+
+
+/* ---------- حسابي ---------- */
+function showView(id) {
+  document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('on'); });
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0, 0);
+}
+function accNote(id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; }
+function currentHash() {
+  var h = null;
+  try { h = localStorage.getItem('fream.lock.hash'); } catch (e) {}
+  return h || document.querySelector('script').textContent.match(/LOCK_HASH = '([a-f0-9]{64})'/)[1];
+}
+function sha256(t) {
+  if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('nocrypto'));
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+    return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  });
+}
+document.getElementById('acct').onclick = function () {
+  showView('v-account');
+  var rem = '1';
+  try { rem = localStorage.getItem('fream.remember') || '1'; } catch (e) {}
+  document.getElementById('remember').textContent = rem === '1' ? 'مفعّل' : 'مقفول';
+  var k = null;
+  try { k = localStorage.getItem('fream.geminiKey'); } catch (e) {}
+  accNote('keystate', k ? 'فيه مفتاح محفوظ على الجهاز ده (آخره ' + k.slice(-4) + ').' : 'مفيش مفتاح محفوظ.');
+  var pk = null;
+  try { pk = localStorage.getItem('fream.pwkey'); } catch (e) {}
+  accNote('linknote', pk ? 'اللينك جاهز — انسخه واحفظه.' : 'مش متاح دلوقتي: اللينك بيتعمل لما تغيّر كلمة السر من هنا مرة واحدة.');
+};
+document.getElementById('acctback').onclick = function () { showView('v-editor'); };
+document.getElementById('remember').onclick = function () {
+  var cur = '1';
+  try { cur = localStorage.getItem('fream.remember') || '1'; } catch (e) {}
+  var next = cur === '1' ? '0' : '1';
+  try {
+    localStorage.setItem('fream.remember', next);
+    if (next === '0') localStorage.removeItem('fream.lock');
+  } catch (e) {}
+  this.textContent = next === '1' ? 'مفعّل' : 'مقفول';
+  toast(next === '1' ? 'هيفضل داخل على الجهاز ده.' : 'مش هيفضل داخل — هيسأله كلمة السر تاني.');
+};
+document.getElementById('pwgo').onclick = function () {
+  var cur = document.getElementById('pwcur').value.trim();
+  var a = document.getElementById('pwnew').value.trim();
+  var b = document.getElementById('pwnew2').value.trim();
+  if (!cur || !a) { accNote('pwnote', 'اكتب كلمة السر الحالية والجديدة.'); return; }
+  if (a !== b) { accNote('pwnote', 'الكلمتين الجداد مش زي بعض.'); return; }
+  if (a.length < 8) { accNote('pwnote', 'خليها ٨ حروف على الأقل.'); return; }
+  sha256(cur).then(function (h) {
+    if (h !== currentHash()) { accNote('pwnote', 'كلمة السر الحالية غلط.'); return; }
+    return sha256(a).then(function (nh) {
+      try {
+        localStorage.setItem('fream.lock.hash', nh);
+        localStorage.setItem('fream.lock.token', 'dev-' + Date.now());
+        localStorage.setItem('fream.lock', 'dev-' + Date.now());
+        localStorage.setItem('fream.pwkey', a);
+      } catch (e) {}
+      document.getElementById('pwcur').value = '';
+      document.getElementById('pwnew').value = '';
+      document.getElementById('pwnew2').value = '';
+      accNote('pwnote', 'اتغيّرت على الجهاز ده. اللينك القديم هيفضل شغال على الأجهزة التانية.');
+      accNote('linknote', 'اللينك جاهز — انسخه واحفظه.');
+      toast('كلمة السر اتغيّرت على الجهاز ده.');
+    });
+  }).catch(function () { accNote('pwnote', 'المتصفح مش قادر يتحقق. افتح الصفحة على https.'); });
+};
+document.getElementById('keysave').onclick = function () {
+  var v = document.getElementById('keyin').value.trim();
+  if (!v) { accNote('keystate', 'الصق المفتاح الأول.'); return; }
+  try { localStorage.setItem('fream.geminiKey', v); } catch (e) {}
+  document.getElementById('keyin').value = '';
+  accNote('keystate', 'فيه مفتاح محفوظ على الجهاز ده (آخره ' + v.slice(-4) + ').');
+  toast('المفتاح اتحفظ على الجهاز.');
+};
+document.getElementById('keydel').onclick = function () {
+  try { localStorage.removeItem('fream.geminiKey'); } catch (e) {}
+  accNote('keystate', 'مفيش مفتاح محفوظ.');
+  toast('المفتاح اتمسح.');
+};
+document.getElementById('linkcopy').onclick = function () {
+  var pk = null;
+  try { pk = localStorage.getItem('fream.pwkey'); } catch (e) {}
+  if (!pk) { toast('مفيش لينك جاهز — غيّر كلمة السر من هنا مرة.', true); return; }
+  var u = location.origin + location.pathname + '?k=' + encodeURIComponent(pk);
+  copyText(u, 'لينك الدخول اتنسخ.');
+};
+document.getElementById('signout').onclick = function () {
+  try { localStorage.removeItem('fream.lock'); } catch (e) {}
+  toast('اتسجّل الخروج من الجهاز ده.');
+  setTimeout(function () { location.reload(); }, 700);
+};
+document.getElementById('delacct').onclick = function () {
+  var card = this.parentElement;
+  var box = document.createElement('div');
+  box.className = 'delask';
+  box.innerHTML = '<div class="deltxt">حذف الحساب بيمسح من الجهاز: المشاريع، مفتاح AI Studio، كلمة السر المحفوظة، واللون. مفيش رجوع.</div>' +
+    '<div class="delrow"><button class="mini del" id="delyes">امسح كل حاجة</button><button class="mini" id="dleno">لا</button></div>';
+  card.appendChild(box);
+  box.querySelector('#dleno').onclick = function () { box.remove(); };
+  box.querySelector('#delyes').onclick = function () {
+    try {
+      Object.keys(localStorage).filter(function (k) { return k.indexOf('fream.') === 0; }).forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    location.reload();
+  };
+};
 
 /* ---------- boot ---------- */
 loadStore();
