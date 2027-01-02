@@ -20,6 +20,8 @@ jobs:
           node-version: '20'
       - name: install renderer
         run: npm i puppeteer@23 --no-audit --no-fund --silent
+      - name: install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: render
         run: node tools/render-job.mjs "${{ inputs.id }}" "${{ inputs.code }}"
       - name: publish
