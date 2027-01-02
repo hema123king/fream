@@ -465,10 +465,13 @@ function setNote(txt, cls) {
 }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 async function poll(id) {
+  var seenRender = false, last = '';
+  function show(txt, cls) { if (txt !== last) { last = txt; setNote(txt, cls); } }
   for (var i = 0; i < 200; i++) {
     await sleep(3000);
-    var d = {};
-    try { d = await (await fetch(WORKER + '/status?id=' + id)).json(); } catch (e) {}
+    var d = null;
+    try { d = await (await fetch(WORKER + '/status?id=' + id)).json(); } catch (e) { d = null; }
+    if (!d || !d.state) continue;
     if (d.state === 'ready') {
       setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">تحميل الفيديو (MP4)</a>');
       expBtn.disabled = false;
@@ -479,7 +482,12 @@ async function poll(id) {
       expBtn.disabled = false;
       return;
     }
-    setNote(d.state === 'rendering' ? 'بيرندر… سيب الصفحة مفتوحة.' : 'في الطابور…', 'busy');
+    if (d.state === 'rendering' || d.state === 'publishing') {
+      seenRender = true;
+      show('بيرندر… سيب الصفحة مفتوحة.', 'busy');
+    } else if (!seenRender) {
+      show('في الطابور…', 'busy');
+    }
   }
   setNote('خد وقت أطول من المتوقع. جرّب تاني بعد شوية.', 'bad');
   expBtn.disabled = false;
