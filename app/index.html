@@ -334,6 +334,7 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 .thlbl{font-size:12px;font-weight:900;color:#111;margin-inline-end:2px}
 .th{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid #111;box-shadow:2px 2px 0 #111;cursor:pointer;padding:0}
 .th.on{outline:3px solid #111;outline-offset:2px}
+.thprev{width:44px;height:26px;border-radius:9px;border:2px solid #111;box-shadow:2px 2px 0 #111;background:var(--blue);margin-inline-start:auto}
 html[data-accent="7C4DFF"]{--blue:#7C4DFF;--blue2:#6B3BE8}
 html[data-accent="0E9F6E"]{--blue:#0E9F6E;--blue2:#0B8A5F}
 html[data-accent="D6285B"]{--blue:#D6285B;--blue2:#BC1F4E}
@@ -455,17 +456,6 @@ html[data-accent="0B7285"]{--blue:#0B7285;--blue2:#095C6B}
         </div>
       </div>
     </div>
-    <div class="themebar">
-      <span class="thlbl">اللون</span>
-      <button class="th on" data-accent="1A73E8" style="--c:#1A73E8" aria-label="أزرق"></button>
-      <button class="th" data-accent="7C4DFF" style="--c:#7C4DFF" aria-label="بنفسجي"></button>
-      <button class="th" data-accent="0E9F6E" style="--c:#0E9F6E" aria-label="أخضر"></button>
-      <button class="th" data-accent="D6285B" style="--c:#D6285B" aria-label="أحمر"></button>
-      <button class="th" data-accent="111111" style="--c:#111111" aria-label="أسود"></button>
-      <button class="th" data-accent="E8590C" style="--c:#E8590C" aria-label="برتقالي"></button>
-      <button class="th" data-accent="B5179E" style="--c:#B5179E" aria-label="موف"></button>
-      <button class="th" data-accent="0B7285" style="--c:#0B7285" aria-label="تركواز"></button>
-    </div>
     <div class="sizes" id="sizes">
       <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
       <button class="sz" data-w="1920" data-h="1080">عادي ١٦:٩</button>
@@ -553,6 +543,21 @@ html[data-accent="0B7285"]{--blue:#0B7285;--blue2:#095C6B}
       <button class="mini blue" id="linkcopy">انسخ لينك الدخول</button>
       <div class="acchint" id="linknote">اللينك بيتعمل من كلمة السر المحفوظة على الجهاز.</div>
 
+      <div class="accsec">اللون</div>
+    <div class="themebar">
+      <span class="thlbl">اللون</span>
+      <span class="thprev" id="thprev"></span>
+      <button class="th on" data-accent="1A73E8" style="--c:#1A73E8" aria-label="أزرق"></button>
+      <button class="th" data-accent="7C4DFF" style="--c:#7C4DFF" aria-label="بنفسجي"></button>
+      <button class="th" data-accent="0E9F6E" style="--c:#0E9F6E" aria-label="أخضر"></button>
+      <button class="th" data-accent="D6285B" style="--c:#D6285B" aria-label="أحمر"></button>
+      <button class="th" data-accent="111111" style="--c:#111111" aria-label="أسود"></button>
+      <button class="th" data-accent="E8590C" style="--c:#E8590C" aria-label="برتقالي"></button>
+      <button class="th" data-accent="B5179E" style="--c:#B5179E" aria-label="موف"></button>
+      <button class="th" data-accent="0B7285" style="--c:#0B7285" aria-label="تركواز"></button>
+    </div>
+      <div class="acchint">اللون بيتحفظ على الجهاز وبيغيّر شكل المنصة بس.</div>
+
       <div class="accsec">الجهاز</div>
       <button class="mini" id="signout">تسجيل الخروج من الجهاز ده</button>
       <div style="height:10px"></div>
@@ -572,7 +577,7 @@ html[data-accent="0B7285"]{--blue:#0B7285;--blue2:#095C6B}
 </div>
 
 <script>
-var BUILD = '2027-01-02-1420';
+var BUILD = '2027-01-02-1516';
 (function () {
   try {
     fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -587,10 +592,11 @@ var BUILD = '2027-01-02-1420';
 
 /* ---------- بلوك المثال (منفصل تمامًا عن المعاينة) ---------- */
 var RENDERS = 'https://hema123king.github.io/fream/renders/';
+var RVER = '?v=3';
 var SAMPLES = [
-  { u: RENDERS + 'a21bd32446.mp4', n: 'مثال: رسومات وأشكال' },
-  { u: RENDERS + 'd921fe241a.mp4', n: 'مثال: نص متحرك' },
-  { u: RENDERS + '8918ef172f.mp4', n: 'مثال: حركة وانتقالات' }
+  { u: RENDERS + 'a21bd32446.mp4' + RVER, n: 'مثال: رسومات وأشكال' },
+  { u: RENDERS + 'd921fe241a.mp4' + RVER, n: 'مثال: نص متحرك' },
+  { u: RENDERS + '8918ef172f.mp4' + RVER, n: 'مثال: حركة وانتقالات' }
 ];
 (function () {
   var v = document.getElementById('svid'), i = 0, nameEl = document.getElementById('sname');
