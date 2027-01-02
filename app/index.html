@@ -181,12 +181,110 @@ textarea[readonly]{background:#FBFCFE}
   .wrap{max-width:720px;padding:22px 20px 0}
   .top{padding:0 24px}
 }
+
+/* ================= SUPERBOARD SKIN ================= */
+:root{--ink:#111111;--cream:#FBF5E6;--mut2:#6E6656;--card:#ffffff}
+html,body{background-color:var(--cream);color:var(--ink)}
+body{background-image:radial-gradient(#DCD1B4 1.5px,transparent 1.5px);background-size:16px 16px;background-attachment:fixed;padding-bottom:26px}
+.top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:none;border:none;box-shadow:none;
+  height:auto;padding:14px 14px 0;position:static}
+.brand{flex:1 1 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mark{width:42px;height:42px;border-radius:13px;background:#1A73E8;border:2px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);color:#fff;font-size:20px;font-weight:900;flex:0 0 auto}
+.htxt{flex:1;min-width:0}
+.bname{font-size:19px;font-weight:900;line-height:1.2;letter-spacing:-.2px;white-space:normal}
+.hsub{font-size:11.5px;color:var(--mut2);margin-top:2px;line-height:1.6}
+.topL{order:2;margin:0;display:flex;align-items:center;gap:0;position:absolute;top:14px;left:14px}
+.topL span{display:none}
+.av{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);color:var(--ink);font-weight:900;font-size:13px}
+.tabs{order:3;width:100%;margin:12px 0 0;display:flex;gap:9px;background:#fff;border:2px solid var(--ink);
+  border-radius:22px;box-shadow:4px 4px 0 var(--ink);padding:7px;justify-content:stretch}
+.tab{flex:1;border:2px solid var(--ink);border-radius:15px;background:#fff;color:var(--ink);
+  font-family:'TW';font-weight:900;font-size:13.5px;padding:9px 8px;min-height:42px;text-align:center;box-shadow:none}
+.tab.on{background:#1A73E8;color:#fff;box-shadow:none}
+.wrap{max-width:560px;padding:12px 14px 0}
+
+.step,.sample,.sizes,.projbar,.pcard,.doc{background:var(--card);border:2px solid var(--ink);
+  border-radius:24px;box-shadow:4px 4px 0 var(--ink)}
+.step{padding:14px;margin-bottom:14px}
+.sample{padding:12px;margin-bottom:14px}
+.projbar{padding:8px;margin-bottom:14px;box-shadow:4px 4px 0 var(--ink)}
+.sizes{padding:7px;margin-bottom:14px}
+.sz{border:2px solid transparent;border-radius:15px;background:#fff;color:var(--mut2);font-weight:900;
+  font-size:13.5px;min-height:42px}
+.sz.on{background:#1A73E8;color:#fff;border-color:var(--ink)}
+.pname{border:2px solid var(--ink);border-radius:14px;background:#FFFDF7;font-weight:900;
+  font-size:14px;padding:10px 12px;color:var(--ink);min-height:42px}
+
+.head{gap:9px;margin-bottom:11px}
+.num{width:27px;height:27px;border-radius:9px;background:#1A73E8;color:#fff;border:2px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);font-size:13px;font-weight:900}
+.lbl{font-size:15px;font-weight:900}
+.hint{font-size:11px;color:var(--mut2);margin-inline-start:auto;flex-basis:auto}
+.mini{border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);font-weight:900;
+  font-size:12px;padding:6px 11px;box-shadow:2px 2px 0 var(--ink);min-height:0}
+.mini.blue{background:#E7F0FE;color:#0F4FA8}
+.mini.del{background:#FDECEC;color:#C22A2A}
+#run.dirty,.mini.dirty{background:#FFF3E0;color:#8A4A05}
+
+textarea.desc,textarea.prompt,textarea.code{background:#FFFDF7;border:2px solid var(--ink);border-radius:16px;
+  color:var(--ink);font-family:'TW';font-size:13.5px;line-height:1.85;padding:12px 13px}
+textarea.code{font-family:var(--mono);font-size:12px;line-height:1.8}
+textarea.desc::placeholder,textarea.prompt::placeholder,textarea.code::placeholder{color:#A79D86}
+.go{background:#1A73E8;color:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);
+  font-weight:900;height:50px;font-size:15px;width:100%;margin-bottom:14px}
+.export{background:#1A73E8;color:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
+  border-radius:12px;font-weight:900;font-size:12.5px;padding:7px 11px}
+.export .dot{background:#fff}
+.contract{color:var(--mut2);font-size:11px;margin-top:9px}
+.prep{background:#FFF8E6;border:2px solid var(--ink);border-radius:12px;color:#6B4E05;font-size:11.5px}
+.err{color:#B3261E;font-size:12.5px;margin-top:10px;line-height:1.8}
+.note{color:var(--mut2);font-size:12px;line-height:1.8}
+.dl{background:#1A73E8;color:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:12px}
+.prev{border:2px solid var(--ink);border-radius:18px;background:#0E1620}
+.pbtn{background:#1A73E8;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.track{background:#fff;border:2px solid var(--ink)}
+.track i{background:#1A73E8}
+.tc{color:var(--mut2)}
+
+.sample .srow{display:flex;gap:12px;align-items:center}
+.sample .svid{width:104px;flex:0 0 auto;aspect-ratio:9/16;border:2px solid var(--ink);border-radius:14px;
+  overflow:hidden;background:#0E1620;line-height:0;max-height:none}
+.sample .svid video{width:100%;height:100%;object-fit:cover;display:block;max-height:none}
+.sample .stxt{flex:1;min-width:0}
+.sample .shead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.stag{background:#1A73E8;color:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 10px;
+  font-size:11.5px;font-weight:900;box-shadow:2px 2px 0 var(--ink)}
+.slbl{font-size:12px;color:var(--mut2)}
+.sdesc{font-size:12px;color:var(--mut2);line-height:1.8}
+
+.plist{gap:12px}
+.pcard{border-radius:20px;box-shadow:3px 3px 0 var(--ink);padding:13px 14px;margin-bottom:0}
+.pcard.cur{background:#EFF5FF;border-color:var(--ink)}
+.pnm{font-size:14.5px;font-weight:900;color:var(--ink)}
+.pmeta{font-size:11px;color:var(--mut2)}
+.pacts{gap:6px;margin-top:9px}
+.pacts .mini{font-size:12px;padding:6px 11px;min-height:0}
+.pempty{color:var(--mut2)}
+.foot a{color:var(--mut2);border-bottom-color:#C9BFA5}
+@media (min-width:768px){.wrap{max-width:640px}.top{padding:16px 20px 0}}
+
+.row{display:flex;gap:9px;margin-bottom:14px}
+.bigbtn{flex:1;font-family:'TW';font-weight:900;font-size:13.5px;border:2px solid var(--ink);border-radius:14px;
+  box-shadow:3px 3px 0 var(--ink);background:#fff;color:var(--ink);padding:11px 10px;min-height:46px;
+  display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.bigbtn.blue{background:#1A73E8;color:#fff}
+.bigbtn.exp{background:#fff;color:var(--ink)}
+.bigbtn.exp .dot{width:7px;height:7px;border-radius:50%;background:#1A73E8;display:inline-block}
+.bigbtn[disabled]{opacity:.6}
+#run.dirty{background:#FFF3E0;color:#8A4A05}
 </style></head>
 <body>
 <div class="top">
   <div class="brand">
     <div class="mark">ف</div>
-    <div class="bname">فريم موشن</div>
+    <div class="htxt"><div class="bname">فريم موشن</div><div class="hsub">اكتب فكرتك، خد البرومبت، الصق الكود، طلّع فيديو.</div></div>
     <div class="tabs">
       <button class="tab on" data-view="editor">المحرر</button>
       <button class="tab" data-view="projects">المشاريع</button>
@@ -203,9 +301,13 @@ textarea[readonly]{background:#FBFCFE}
       <button class="mini" id="newproj">مشروع جديد</button>
     </div>
     <div class="sample" id="sample">
-      <div class="shead"><span class="stag">مثال</span><span class="slbl" id="sname">فيديو معمول بالمنصة</span></div>
-      <div class="svid"><video id="svid" muted playsinline autoplay preload="auto"></video></div>
-      <div class="snote">ده مثال لفيديو معمول بنفس المحرك. المحرك اللي تحت بيشتغل على كودك انت بس — مفيش أي مثال بيدخل في المعاينة.</div>
+      <div class="srow">
+        <div class="svid"><video id="svid" muted playsinline autoplay preload="auto" poster="sample.jpg"></video></div>
+        <div class="stxt">
+          <div class="shead"><span class="stag">مثال</span><span class="slbl" id="sname">فيديو جاهز من المنصة</span></div>
+          <div class="sdesc">ده مثال بس، من نفس المحرك. المحرك اللي تحت بيشتغل على كودك انت لوحده — مفيش أي مثال بيدخل في المعاينة.</div>
+        </div>
+      </div>
     </div>
     <div class="sizes" id="sizes">
       <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
@@ -226,13 +328,16 @@ textarea[readonly]{background:#FBFCFE}
 
     <div class="step">
       <div class="head"><div class="num">٣</div><div class="lbl">الكود</div><span class="hint">HTML / CSS / JS</span>
-        <button class="mini" id="paste">لصق</button>
-        <button class="mini" id="run">معاينة</button>
-        <button class="mini exp" id="exp" title="يبعت الكود للسيرفر ويرجّع MP4"><span class="dot"></span>تصدير MP4</button></div>
+        <button class="mini" id="paste">لصق</button></div>
       <textarea class="code" id="code" spellcheck="false" placeholder="الصق الكود هنا"></textarea>
       <div class="contract">بيتّشغّل زي ما هو: HTML + CSS + JS عادي، والرسم بالكود. مفيش مكتبات خارجية.</div>
       <div class="prep" id="prep"></div>
       <div class="err" id="err"></div>
+    </div>
+
+    <div class="row">
+      <button class="bigbtn blue" id="run">معاينة</button>
+      <button class="bigbtn exp" id="exp" title="يبعت الكود للسيرفر ويرجّع MP4"><span class="dot"></span>تصدير MP4</button>
     </div>
 
     <div class="step" style="padding:14px">
