@@ -34,6 +34,19 @@ body{padding-bottom:60px;overflow-x:hidden}
 .sz{flex:1;border:none;background:none;font-family:'TW';font-weight:700;font-size:14px;color:var(--muted);padding:11px 8px;border-radius:10px;cursor:pointer;min-height:44px}
 .sz.on{background:#EAF2FE;color:var(--blue)}
 @media (max-width:767px){.sz{font-size:13.5px;padding:12px 6px}}
+.projbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.pname{flex:1;font-family:'TW';font-weight:700;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:44px}
+.mini.dirty,#run.dirty{background:#FFF3E0;color:#B4650A;border:1px solid #F3D3A6}
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.pcard.cur{border-color:#BBD4F6;background:#F7FAFF}
+.prow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pnm{font-weight:900;font-size:15px;color:var(--ink)}
+.pmeta{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pacts .mini{font-size:12.5px;padding:8px 12px;min-height:38px}
+.mini.del{color:#B4232A;border-color:#EFC7C7;background:#FFF7F7}
+.pempty{color:var(--muted);font-size:13.5px;text-align:center;padding:18px 8px;line-height:1.9}
 .view{display:none}
 .view.on{display:block}
 
@@ -70,7 +83,7 @@ textarea[readonly]{background:#FBFCFE}
 .chip.on i{box-shadow:0 0 0 2px #fff inset}
 
 /* preview */
-.prev{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0E1620}
+.prev{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;background:#0E1620}
 .prev iframe{width:100%;height:100%;border:0;display:block;background:#0E1620}
 .pbar{position:absolute;inset:auto 0 0 0;height:52px;background:linear-gradient(transparent,rgba(9,16,26,.74));
   display:flex;align-items:center;gap:12px;padding:0 16px;direction:ltr}
@@ -81,7 +94,7 @@ textarea[readonly]{background:#FBFCFE}
 .track{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.28);position:relative;cursor:pointer}
 .track i{position:absolute;inset:0 100% 0 0;background:#fff;border-radius:3px;transition:none}
 .tc{color:#fff;font-size:12px;font-family:var(--mono);opacity:.9;direction:ltr}
-.export{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.94);color:#1A73E8;font-weight:900;font-size:13.5px;
+.export{background:#EAF7F1;color:#0E7A4E;border:1px solid #BFE6D6;font-weight:900;font-size:12.5px;
   padding:9px 16px;border-radius:10px;display:flex;align-items:center;gap:8px;border:none;font-family:'TW';cursor:pointer}
 .export[disabled]{opacity:.65;cursor:default}
 .export .dot{width:7px;height:7px;border-radius:50%;background:#16A36A}
@@ -137,7 +150,7 @@ textarea[readonly]{background:#FBFCFE}
   textarea.code{height:170px;font-size:11px}
   .go{height:48px;font-size:15px}
   .prev{border-radius:12px}
-  .export{top:8px;left:8px;font-size:12px;padding:7px 12px;border-radius:8px}
+  .export{font-size:12px;padding:8px 10px;border-radius:8px}
   .pbar{height:46px;gap:10px;padding:0 10px}
   .pbtn{width:34px;height:34px}
   .tc{font-size:11px}
@@ -165,7 +178,7 @@ textarea[readonly]{background:#FBFCFE}
     <div class="bname">فريم موشن</div>
     <div class="tabs">
       <button class="tab on" data-view="editor">المحرر</button>
-      <button class="tab" data-view="templates">القوالب</button>
+      <button class="tab" data-view="projects">المشاريع</button>
     </div>
   </div>
   <div class="topL"><span>الإصدار ١</span><div class="av">إب</div></div>
@@ -174,35 +187,39 @@ textarea[readonly]{background:#FBFCFE}
 <div class="wrap">
   <!-- ============ المحرر ============ -->
   <div class="view on" id="v-editor">
+    <div class="projbar">
+      <input class="pname" id="pname" value="مشروع جديد" aria-label="اسم المشروع">
+      <button class="mini" id="newproj">مشروع جديد</button>
+    </div>
     <div class="sizes" id="sizes">
       <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
       <button class="sz" data-w="1920" data-h="1080">عادي ١٦:٩</button>
     </div>
     <div class="step">
-      <div class="head"><div class="num">١</div><div class="lbl">اختر قالب واكتب فكرتك</div><span class="hint">جملتين كفاية</span></div>
-      <div class="chips" id="chips"></div>
-      <textarea class="desc" id="desc" placeholder="مثال: فيديو ٢٠ ثانية لمطعم برجر، ألوان دافية، يبدأ بلقطة للمنتج وبعدها الأسعار وعرض التوصيل.">فيديو ١٢ ثانية لمطعم برجر، ألوان دافية، يبدأ باسم المطعم وبعدها عرض السعر والتوصيل.</textarea>
+      <div class="head"><div class="num">١</div><div class="lbl">اكتب فكرتك</div><span class="hint">جملتين كفاية</span></div>
+      <textarea class="desc" id="desc" placeholder="مثال: فيديو ١٢ ثانية لمطعم برجر، ألوان دافية، يبدأ بلقطة للمنتج وبعدها الأسعار وعرض التوصيل."></textarea>
     </div>
 
     <button class="go" id="mk">حوّله برومبت</button>
 
     <div class="step">
-      <div class="head"><div class="num">٢</div><div class="lbl">البرومبت</div><span class="hint" id="pbadge">القالب: —</span>
+      <div class="head"><div class="num">٢</div><div class="lbl">البرومبت</div><span class="hint" id="pbadge">شورتس ٩:١٦</span>
         <button class="mini" id="copy">انسخ</button></div>
       <textarea class="prompt" id="prompt" readonly placeholder="اكتب فكرتك فوق واضغط «حوّله برومبت»."></textarea>
     </div>
 
     <div class="step">
       <div class="head"><div class="num">٣</div><div class="lbl">الكود</div><span class="hint">HTML / CSS / JS</span>
-        <button class="mini" id="run">شغّل</button></div>
-      <textarea class="code" id="code" spellcheck="false" placeholder="الصق الكود اللي رجع من الموديل هنا."></textarea>
+        <button class="mini" id="paste">لصق</button>
+        <button class="mini" id="run">معاينة</button>
+        <button class="mini exp" id="exp" title="يبعت الكود للسيرفر ويرجّع MP4"><span class="dot"></span>تصدير MP4</button></div>
+      <textarea class="code" id="code" spellcheck="false" placeholder="الصق الكود هنا"></textarea>
       <div class="err" id="err"></div>
     </div>
 
     <div class="step" style="padding:14px">
       <div class="prev">
         <iframe id="stage" title="معاينة"></iframe>
-        <button class="export" id="exp" title="يبعت الكود للسيرفر ويرجّع MP4"><span class="dot"></span>تصدير MP4</button>
         <div class="pbar">
           <button class="pbtn" id="play"><div class="tri" id="pico"></div></button>
           <div class="track" id="track"><i id="fill"></i></div>
@@ -213,13 +230,14 @@ textarea[readonly]{background:#FBFCFE}
     </div>
   </div>
 
-  <!-- ============ القوالب ============ -->
-  <div class="view" id="v-templates">
+  <!-- ============ المشاريع ============ -->
+  <div class="view" id="v-projects">
     <div class="step" style="padding:14px">
-      <div class="grid" id="tplgrid"></div>
+      <div class="head" style="margin-bottom:10px"><div class="lbl">مشاريعك</div><span class="hint">بتتحفظ لوحدها على الجهاز</span></div>
+      <div class="plist" id="plist"></div>
     </div>
   </div>
-<div class="foot"><a href="help.html">العقد والقواعد</a></div>
+</div>
 
 <script>
 /* ---------- views ---------- */
@@ -233,180 +251,78 @@ document.querySelectorAll('.tab').forEach(function (b) {
 });
 
 /* ---------- القوالب ---------- */
-var TPL = [
-  {
-    n: 'برومو فاتح', sw: '#1A73E8', d: 'ثلاث لقطات نص + لوجو في الآخر. ١٢ ثانية.',
-    spec: [
-      '- الألوان: أزرق #1A73E8 أساسي، خلفية فاتحة #EAF2FE و#F4F7FB، نص #24364B، أبيض للكروت.',
-            '- الخط: Tajawal Bold للعناوين.',
-            '- المزاج: نضيف وهادي، شركة تقنية بتتكلم بثقة.'
-    ],
-    code: '<style>.s{position:absolute;inset:0;overflow:hidden}\n.r{position:absolute;left:calc(var(--S)*.07);height:calc(var(--S)*.072);border-radius:calc(var(--S)*.012);transform-origin:right center;display:flex;align-items:center;justify-content:flex-end;padding:0 calc(var(--S)*.024);color:#fff;font-weight:900;font-size:calc(var(--S)*.036);overflow:hidden;white-space:nowrap}\n.h{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.06);font-size:calc(var(--S)*.068);font-weight:900}\n.k{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.05);width:calc(var(--S)*.19);height:calc(var(--S)*.19);border-radius:calc(var(--S)*.055);background:#F39A32;color:#fff;font-size:calc(var(--S)*.09);font-weight:900;display:flex;align-items:center;justify-content:center}</style>\n' +
-      '<div id="root" data-duration="12">\n' +
-      '<section class="s" data-start="0" data-duration="4" style="background:#F4F7FB">\n' +
-      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#24364B">فريم موشن</div>\n' +
-      '<div class="r" style="top:20%;width:calc(var(--S)*.86);background:#1A73E8" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '<div class="r" style="top:29%;width:calc(var(--S)*.70);background:#24364B" data-in="420" data-dur="700" data-anim="grow" data-distance="0"><span>فيديو من كود</span></div>\n' +
-      '<div class="r" style="top:38%;width:calc(var(--S)*.58);background:#1A73E8" data-in="840" data-dur="700" data-anim="grow" data-distance="0"><span>مقاسين: شورتس وعادي</span></div>\n' +
-      '<div class="r" style="top:47%;width:calc(var(--S)*.78);background:#24364B" data-in="1260" data-dur="700" data-anim="grow" data-distance="0"><span>من غير مونتاج</span></div>\n' +
-      '<div class="r" style="top:56%;width:calc(var(--S)*.86);background:#1A73E8" data-in="1680" data-dur="700" data-anim="grow" data-distance="0"><span>جاهز في دقيقة</span></div>\n' +
-      '<div class="r" style="top:65%;width:calc(var(--S)*.70);background:#24364B" data-in="2100" data-dur="700" data-anim="grow" data-distance="0"><span>اكتب الوصف</span></div>\n' +
-      '<div class="r" style="top:74%;width:calc(var(--S)*.58);background:#1A73E8" data-in="2520" data-dur="700" data-anim="grow" data-distance="0"><span>وخد فيديو</span></div>\n' +
-      '<div class="r" style="top:83%;width:calc(var(--S)*.78);background:#24364B" data-in="2940" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '<div class="r" style="top:92%;width:calc(var(--S)*.86);background:#1A73E8" data-in="3360" data-dur="700" data-anim="grow" data-distance="0"><span>من الكود</span></div>\n' +
-      '</section>\n' +
-      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE">\n' +
-      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#24364B">فريم موشن</div>\n' +
-      '<div class="r" style="top:20%;width:calc(var(--S)*.86);background:#24364B" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>اكتب وصفك</span></div>\n' +
-      '<div class="r" style="top:29%;width:calc(var(--S)*.70);background:#1A73E8" data-in="420" data-dur="700" data-anim="grow" data-distance="0"><span>جملتين كفاية</span></div>\n' +
-      '<div class="r" style="top:38%;width:calc(var(--S)*.58);background:#24364B" data-in="840" data-dur="700" data-anim="grow" data-distance="0"><span>حوّله برومبت</span></div>\n' +
-      '<div class="r" style="top:47%;width:calc(var(--S)*.78);background:#1A73E8" data-in="1260" data-dur="700" data-anim="grow" data-distance="0"><span>الصق الكود</span></div>\n' +
-      '<div class="r" style="top:56%;width:calc(var(--S)*.86);background:#24364B" data-in="1680" data-dur="700" data-anim="grow" data-distance="0"><span>شوف المعاينة</span></div>\n' +
-      '<div class="r" style="top:65%;width:calc(var(--S)*.70);background:#1A73E8" data-in="2100" data-dur="700" data-anim="grow" data-distance="0"><span>صدّر MP4</span></div>\n' +
-      '<div class="r" style="top:74%;width:calc(var(--S)*.58);background:#24364B" data-in="2520" data-dur="700" data-anim="grow" data-distance="0"><span>بمقاسين</span></div>\n' +
-      '<div class="r" style="top:83%;width:calc(var(--S)*.78);background:#1A73E8" data-in="2940" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '</section>\n' +
-      '<section class="s" data-start="8" data-duration="4" style="background:#24364B">\n' +
-      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#fff">فريم موشن</div>\n' +
-      '<div class="r" style="top:20%;width:calc(var(--S)*.86);background:#F39A32" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '<div class="r" style="top:29%;width:calc(var(--S)*.70);background:#2E445E" data-in="420" data-dur="700" data-anim="grow" data-distance="0"><span>الوصف بيتحول فيديو</span></div>\n' +
-      '<div class="r" style="top:38%;width:calc(var(--S)*.58);background:#F39A32" data-in="840" data-dur="700" data-anim="grow" data-distance="0"><span>بدون برامج</span></div>\n' +
-      '<div class="r" style="top:47%;width:calc(var(--S)*.78);background:#2E445E" data-in="1260" data-dur="700" data-anim="grow" data-distance="0"><span>شورتس وعادي</span></div>\n' +
-      '<div class="r" style="top:56%;width:calc(var(--S)*.86);background:#F39A32" data-in="1680" data-dur="700" data-anim="grow" data-distance="0"><span>جاهز في دقيقة</span></div>\n' +
-      '<div class="r" style="top:65%;width:calc(var(--S)*.70);background:#2E445E" data-in="2100" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '<div class="r" style="top:74%;width:calc(var(--S)*.58);background:#F39A32" data-in="2520" data-dur="700" data-anim="grow" data-distance="0"><span>من الكود للفيديو</span></div>\n' +
-      '</section>\n' +
-      '</div>'
-  },
-  {
-    n: 'أرقام', sw: '#16A36A', d: 'بطاقتين أرقام بتدخل من اليمين. ٨ ثواني.',
-    spec: [
-      '- الألوان: أخضر #16A36A للأرقام، أبيض للكروت، خلفية #F4F7FB، نص #24364B.',
-            '- الخط: Tajawal Bold للأرقام.',
-            '- المزاج: أرقام كبيرة وواضحة، لغة أعمال.'
-    ],
-    code: '<style>.s{position:absolute;inset:0;overflow:hidden}\n.r{position:absolute;left:calc(var(--S)*.07);height:calc(var(--S)*.072);border-radius:calc(var(--S)*.012);transform-origin:right center;display:flex;align-items:center;justify-content:flex-end;padding:0 calc(var(--S)*.024);color:#fff;font-weight:900;font-size:calc(var(--S)*.036);overflow:hidden;white-space:nowrap}\n.h{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.06);font-size:calc(var(--S)*.068);font-weight:900}\n.k{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.05);width:calc(var(--S)*.19);height:calc(var(--S)*.19);border-radius:calc(var(--S)*.055);background:#F39A32;color:#fff;font-size:calc(var(--S)*.09);font-weight:900;display:flex;align-items:center;justify-content:center}</style>\n' +
-      '<div id="root" data-duration="8">\n' +
-      '<section class="s" data-start="0" data-duration="8">\n' +
-      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#24364B">أرقام في شهر</div>\n' +
-      '<div class="r" style="top:16.0%;width:calc(var(--S)*.86);background:#16A36A" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>٢٤ بيزنس</span></div>\n' +
-      '<div class="r" style="top:21.3%;width:calc(var(--S)*.74);background:#24364B" data-in="500" data-dur="700" data-anim="grow" data-distance="0"><span>٣× مشاهدات</span></div>\n' +
-      '<div class="r" style="top:26.6%;width:calc(var(--S)*.62);background:#16A36A" data-in="1000" data-dur="700" data-anim="grow" data-distance="0"><span>٨٧ فيديو</span></div>\n' +
-      '<div class="r" style="top:31.9%;width:calc(var(--S)*.80);background:#24364B" data-in="1500" data-dur="700" data-anim="grow" data-distance="0"><span>٤× تحويل</span></div>\n' +
-      '<div class="r" style="top:37.2%;width:calc(var(--S)*.86);background:#16A36A" data-in="2000" data-dur="700" data-anim="grow" data-distance="0"><span>في شهر واحد</span></div>\n' +
-      '<div class="r" style="top:42.5%;width:calc(var(--S)*.74);background:#24364B" data-in="2500" data-dur="700" data-anim="grow" data-distance="0"><span>أرقام بتتكلم</span></div>\n' +
-      '<div class="r" style="top:47.8%;width:calc(var(--S)*.62);background:#16A36A" data-in="3000" data-dur="700" data-anim="grow" data-distance="0"><span>من فريم موشن</span></div>\n' +
-      '<div class="r" style="top:53.1%;width:calc(var(--S)*.80);background:#24364B" data-in="3500" data-dur="700" data-anim="grow" data-distance="0"><span>كل رقم من الوصف</span></div>\n' +
-      '<div class="r" style="top:58.4%;width:calc(var(--S)*.86);background:#16A36A" data-in="4000" data-dur="700" data-anim="grow" data-distance="0"><span>٢٤ بيزنس</span></div>\n' +
-      '<div class="r" style="top:63.699999999999996%;width:calc(var(--S)*.74);background:#24364B" data-in="4500" data-dur="700" data-anim="grow" data-distance="0"><span>٣× مشاهدات</span></div>\n' +
-      '<div class="r" style="top:69.0%;width:calc(var(--S)*.62);background:#16A36A" data-in="5000" data-dur="700" data-anim="grow" data-distance="0"><span>٨٧ فيديو</span></div>\n' +
-      '<div class="r" style="top:74.3%;width:calc(var(--S)*.80);background:#24364B" data-in="5500" data-dur="700" data-anim="grow" data-distance="0"><span>٤× تحويل</span></div>\n' +
-      '<div class="r" style="top:79.6%;width:calc(var(--S)*.86);background:#16A36A" data-in="6000" data-dur="700" data-anim="grow" data-distance="0"><span>أرقام بتتكلم</span></div>\n' +
-      '<div class="r" style="top:84.89999999999999%;width:calc(var(--S)*.74);background:#24364B" data-in="6500" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '<div class="r" style="top:90.2%;width:calc(var(--S)*.62);background:#16A36A" data-in="7000" data-dur="700" data-anim="grow" data-distance="0"><span>كل رقم من الوصف</span></div>\n' +
-      '</section>\n' +
-      '</div>'
-  },
-  {
-    n: 'لوجو', sw: '#F39A32', d: 'لوجو بيدخل وبعده الاسم. ٥ ثواني.',
-    spec: [
-      '- الألوان: خلفية داكنة #24364B، برتقالي #F39A32 للوجو، أبيض للنص.',
-            '- الخط: Tajawal Bold.',
-            '- المزاج: قوي ومباشر، لقطة واحدة.'
-    ],
-    code: '<style>.s{position:absolute;inset:0;overflow:hidden}\n.r{position:absolute;left:calc(var(--S)*.07);height:calc(var(--S)*.072);border-radius:calc(var(--S)*.012);transform-origin:right center;display:flex;align-items:center;justify-content:flex-end;padding:0 calc(var(--S)*.024);color:#fff;font-weight:900;font-size:calc(var(--S)*.036);overflow:hidden;white-space:nowrap}\n.h{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.06);font-size:calc(var(--S)*.068);font-weight:900}\n.k{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.05);width:calc(var(--S)*.19);height:calc(var(--S)*.19);border-radius:calc(var(--S)*.055);background:#F39A32;color:#fff;font-size:calc(var(--S)*.09);font-weight:900;display:flex;align-items:center;justify-content:center}</style>\n' +
-      '<div id="root" data-duration="5">\n' +
-      '<section class="s" data-start="0" data-duration="5" style="background:#24364B">\n' +
-      '<div class="k" data-in="-600" data-dur="1" data-anim="pop">ف</div>\n' +
-      '<div class="r" style="top:34.0%;width:calc(var(--S)*.70);background:#F39A32" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>موشن جرافيك من الكود</span></div>\n' +
-      '<div class="r" style="top:40.4%;width:calc(var(--S)*.52);background:#3A5471" data-in="440" data-dur="700" data-anim="grow" data-distance="0"><span>شورتس وعادي</span></div>\n' +
-      '<div class="r" style="top:46.8%;width:calc(var(--S)*.62);background:#F39A32" data-in="880" data-dur="700" data-anim="grow" data-distance="0"><span>جاهز في دقيقة</span></div>\n' +
-      '<div class="r" style="top:53.2%;width:calc(var(--S)*.46);background:#3A5471" data-in="1320" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '<div class="r" style="top:59.6%;width:calc(var(--S)*.70);background:#F39A32" data-in="1760" data-dur="700" data-anim="grow" data-distance="0"><span>من الكود للفيديو</span></div>\n' +
-      '<div class="r" style="top:66.0%;width:calc(var(--S)*.52);background:#3A5471" data-in="2200" data-dur="700" data-anim="grow" data-distance="0"><span>اكتب وصفك</span></div>\n' +
-      '<div class="r" style="top:72.4%;width:calc(var(--S)*.62);background:#F39A32" data-in="2640" data-dur="700" data-anim="grow" data-distance="0"><span>وخد فيديو</span></div>\n' +
-      '<div class="r" style="top:78.80000000000001%;width:calc(var(--S)*.46);background:#3A5471" data-in="3080" data-dur="700" data-anim="grow" data-distance="0"><span>بمقاسين</span></div>\n' +
-      '<div class="r" style="top:85.2%;width:calc(var(--S)*.70);background:#F39A32" data-in="3520" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
-      '</section>\n' +
-      '</div>'
-  }
+var IDENTITY = [
+  '- الخط: خط عربي غامق مستدير (Tajawal Bold) للعناوين، ووزن عادي للنص الصغير.',
+  '- الألوان: أزرق #1A73E8 أساسي، خلفية فاتحة #F4F7FB و#EAF2FE، نص داكن #24364B، أبيض للكروت، ولمسة برتقالي #F39A32 للتأكيد.',
+  '- تدرّج لوني هادي بين #1A73E8 و#2477D4 في العناصر المميزة.',
+  '- إحساس نضيف وهادي: مساحات فاضية مريحة، حواف مستديرة كبيرة، ظلال خفيفة جدًا، مفيش زحمة.',
+  '- فلات 2D: مستطيلات ودواير ومسارات وخطوط. ممنوع 3D وإيموجي وصور.'
 ];
-var SEL = 0;
-setTimeout(function () { applyCanvas(); }, 0);
 
 /* ---------- prompt ---------- */
-function buildPrompt(d, tpl) {
+function buildPrompt(d) {
   return [
 'انت مصمم موشن جرافيك. اعمل فيديو واحد من الوصف اللي تحت. انت اللي تقرر المشاهد والحركات وأحجام العناصر والترتيب. مفيش شرح، الكود بس.',
 '',
 'الوصف:',
 '«' + d + '»',
 '',
-'هوية القالب: ' + tpl.n,
-tpl.spec.join('\n'),
+'الهوية البصرية (التزم بيها في الفيديو كله):',
+IDENTITY.join('\n'),
 '',
 'القواعد التقنية (إلزامية):',
 '1) ملف HTML واحد فيه CSS و JS، والرسم بالكود: مستطيلات ودواير ومسارات وخطوط. مفيش صور ولا عناصر جاهزة.',
 '2) الكادر ' + CANVAS.w + '×' + CANVAS.h + ' (' + (CANVAS.w < CANVAS.h ? 'شورتس عمودي ٩:١٦' : 'عادي أفقي ١٦:٩') + ')، 30 إطار/ثانية.',
 '3) الرندر بيتحسب من دالة الوقت بس: <div id="root" data-duration="المدة"> وكل مشهد <section data-start="ثانية" data-duration="ثواني"> وكل عنصر متحرك data-in="مللي" data-dur="مللي" data-anim="rise|drop|slide|slideL|pop|grow|draw|wipe" data-ease="power4.out|expo.out|back.out|sine.inOut|linear" data-distance="بكسل". شريط تقدم: data-progress.',
 '4) ممنوع requestAnimationFrame أو Date.now أو setTimeout أو setInterval أو @keyframes أو transition أو أي مكتبة أو أي src خارجي.',
-'5) ممنوع أي إطار فاضي أو لحظة ساكنة: كل ثانية لازم يكون فيها عنصر ظاهر وبيتحرك، وأول فريم في كل مشهد فيه عنصر ظاهر.',
-'6) فلات 2D بس: ممنوع 3D وإيموجي وصور.',
-'7) كل كلمة عربية في نص واحد متواصل، ممنوع span لكل حرف.',
-'8) نفس الكود لازم يشتغل في المقاسين (عمودي وأفقي): استخدم var(--S) (أقصر ضلع في الكادر بالبكسل) في كل المقاسات، مثال font-size:calc(var(--S)*0.09) وwidth:calc(var(--S)*0.4). ممنوع مقاسات ثابتة بالبكسل للعناصر الكبيرة، وممنوع أي عنصر يخرج بره الكادر.',
+'5) المدة كلها لازم تكون مغطّاة بمشاهد متتالية من أول ثانية لآخر ثانية: مجموع مدد المشاهد = المدة بالظبط، بدون فراغ وبدون تداخل. ممنوع أي جزء فاضي أو ساكن في أي لحظة.',
+'6) كل ثانية لازم يكون فيها عنصر ظاهر وبيتحرك، وأول فريم في كل مشهد فيه عنصر ظاهر.',
+'7) فلات 2D بس: ممنوع 3D وإيموجي وصور.',
+'8) كل كلمة عربية في نص واحد متواصل، ممنوع span لكل حرف.',
+'9) نفس الكود لازم يشتغل في المقاسين (عمودي وأفقي): استخدم var(--S) (أقصر ضلع في الكادر بالبكسل) في كل المقاسات، مثال font-size:calc(var(--S)*0.09) وwidth:calc(var(--S)*0.4). ممنوع مقاسات ثابتة بالبكسل للعناصر الكبيرة، وممنوع أي عنصر يخرج بره الكادر.',
+'',
+'قبل ما ترجّع الكود، راجع بنفسك: كل ثانية من الفيديو فيها عنصر متحرك؟ مجموع المشاهد يغطي المدة كاملة؟ لو لأ، صلّح قبل ما تسلّم.',
 '',
 'أي كود مش متوافق مع القواعد دي المنصة بترفضه.'
   ].join('\n');
 }
 function refreshPrompt() {
-  document.getElementById('prompt').value = buildPrompt(document.getElementById('desc').value, TPL[SEL]);
-  document.getElementById('pbadge').textContent = 'القالب: ' + TPL[SEL].n;
+  var d = document.getElementById('desc').value.trim();
+  document.getElementById('prompt').value = d ? buildPrompt(d) : '';
+  document.getElementById('pbadge').textContent = CANVAS.w < CANVAS.h ? 'شورتس ٩:١٦' : 'عادي ١٦:٩';
+  markDirty();
 }
-document.getElementById('mk').onclick = refreshPrompt;
-document.getElementById('copy').onclick = function () {
-  var p = document.getElementById('prompt'), b = this;
-  if (!p.value) return;
-  navigator.clipboard.writeText(p.value).then(function () {
-    b.textContent = 'تم النسخ'; b.classList.add('done');
-    setTimeout(function () { b.textContent = 'انسخ'; b.classList.remove('done'); }, 1600);
-  });
-};
-
-/* ---------- chips ---------- */
-function renderChips() {
-  var box = document.getElementById('chips');
-  box.innerHTML = '';
-  TPL.forEach(function (t, i) {
-    var c = document.createElement('button');
-    c.className = 'chip' + (i === SEL ? ' on' : '');
-    c.innerHTML = '<i style="background:' + t.sw + '"></i>' + t.n;
-    c.onclick = function () { selectTpl(i); };
-    box.appendChild(c);
-  });
-}
-function selectTpl(i) {
-  SEL = i;
-  renderChips();
-  document.getElementById('code').value = TPL[i].code;
-  refreshPrompt();
-  runCode(TPL[i].code);
-}
-
 /* ---------- المقاس ---------- */
 var CANVAS = { w: 1080, h: 1920 };
+function sizePreview() {
+  var box = document.querySelector('.prev');
+  if (!box) return;
+  var host = box.parentElement;
+  var cw = host.clientWidth || 320;
+  var ar = CANVAS.w / CANVAS.h;
+  var maxH = Math.max(220, window.innerHeight * 0.62);
+  var w = cw, h = w / ar;
+  if (h > maxH) { h = maxH; w = h * ar; }
+  box.style.width = Math.round(w) + 'px';
+  box.style.height = Math.round(h) + 'px';
+}
 function applyCanvas() {
-  var st = document.getElementById('stage');
-  document.querySelector('.prev').style.aspectRatio = CANVAS.w + ' / ' + CANVAS.h;
+  sizePreview();
   document.querySelectorAll('.sz').forEach(function (b) {
     b.classList.toggle('on', +b.dataset.w === CANVAS.w);
   });
 }
+window.addEventListener('resize', function () { sizePreview(); });
 document.querySelectorAll('.sz').forEach(function (b) {
   b.onclick = function () {
     CANVAS = { w: +b.dataset.w, h: +b.dataset.h };
     applyCanvas();
     refreshPrompt();
-    runCode(document.getElementById('code').value);
+    if ((document.getElementById('code').value || '').trim()) {
+      runCode(document.getElementById('code').value);
+      lastPreviewed = document.getElementById('code').value;
+      updatePreviewBtn();
+    }
   };
 });
 /* ---------- preview ---------- */
@@ -425,7 +341,14 @@ function frame(t) {
   if (playing) { tNow += (performance.now() - last) / 1000; if (tNow > dur) tNow = 0; }
   last = performance.now();
   var w = stage.contentWindow;
-  if (w && w.fream) { try { w.fream.seek(tNow); } catch (e) {} }
+  if (w && w.fream) {
+    try {
+      var cw = stage.clientWidth || 1;
+      var k = cw / CANVAS.w;
+      if (Math.abs((w.__k || 0) - k) > 0.0005) { w.__k = k; w.document.documentElement.style.setProperty('--k', k); }
+      w.fream.seek(tNow);
+    } catch (e) {}
+  }
   fill.style.inset = '0 ' + (100 - Math.min(100, (tNow / dur) * 100)) + '% 0 0';
   tc.textContent = fmt(tNow) + ' / ' + fmt(dur);
   raf = requestAnimationFrame(function () { frame(tNow); });
@@ -454,6 +377,33 @@ function checkCode(src) {
   if (!/data-duration=/.test(src)) p.push('مفيش data-duration للمدة.');
   return p;
 }
+function coverage(src) {
+  var rootM = /id=["']root["'][^>]*data-duration=["']([\d.]+)["']/.exec(src);
+  var tags = src.match(/<section[^>]*>/g) || [];
+  var secs = tags.map(function (tag) {
+    var a = /data-start=["']([\d.]+)["']/.exec(tag);
+    var b = /data-duration=["']([\d.]+)["']/.exec(tag);
+    return { start: a ? +a[1] : null, end: a && b ? +a[1] + +b[1] : null, tag: tag };
+  }).filter(function (x) { return x.start !== null && x.end !== null; });
+  if (!secs.length) return { dur: rootM ? +rootM[1] : 0, empty: rootM ? +rootM[1] : 0, total: rootM ? +rootM[1] : 0 };
+  var dur = rootM ? +rootM[1] : Math.max.apply(null, secs.map(function (x) { return x.end; }));
+  // which sections actually contain something that moves
+  var idx = 0, moving = [];
+  var parts = src.split(/<section[^>]*>/);
+  for (var i = 1; i < parts.length; i++) {
+    var inner = parts[i].split('</section>')[0] || '';
+    moving.push(/data-in=|data-parallax=|data-progress/.test(inner));
+  }
+  var step = 0.25, empty = 0;
+  for (var t = 0; t < dur; t += step) {
+    var covered = false;
+    for (var j = 0; j < secs.length; j++) {
+      if (t >= secs[j].start && t < secs[j].end) { covered = moving[j] !== false; break; }
+    }
+    if (!covered) empty += step;
+  }
+  return { dur: dur, empty: Math.round(empty * 10) / 10, total: dur };
+}
 function runCode(src) {
   stop();
   codeProblems = checkCode(src);
@@ -469,7 +419,7 @@ function runCode(src) {
     '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}' +
     '</style></head><body>' + src +
     '<script src="fream.js"><\/script>' +
-    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=innerWidth/' + CANVAS.w + ';document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);<\/script>' +
+    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=(document.documentElement.clientWidth||innerWidth)/' + CANVAS.w + ';document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);setInterval(fit,300);<\/script>' +
     '</body></html>';
   stage.srcdoc = doc;
   var err = document.getElementById('err');
@@ -486,12 +436,7 @@ function runCode(src) {
   };
 }
 document.getElementById('run').onclick = function () { runCode(document.getElementById('code').value); };
-var codeTimer = null;
-document.getElementById('code').addEventListener('input', function () {
-  var v = this.value;
-  clearTimeout(codeTimer);
-  codeTimer = setTimeout(function () { runCode(v); }, 700);
-});
+
 document.getElementById('play').onclick = function () {
   playing = !playing; last = performance.now();
   pico.className = playing ? 'pause' : 'tri';
@@ -542,6 +487,23 @@ expBtn.onclick = async function () {
     setNote('مش هينفع أصدّر الكود ده: ' + codeProblems.join(' ') + ' صلّح الكود الأول (أو اختار قالب من فوق) وبعدها ابعت تاني.', 'bad');
     return;
   }
+  if (code !== lastPreviewed) {
+    setNote('اعمل «معاينة» للكود ده الأول عشان تشوفه قبل ما تصدّره.', 'bad');
+    document.getElementById('run').classList.add('dirty');
+    return;
+  }
+  var cov = coverage(code);
+  if (cov.empty > 1.5) {
+    var secsTxt = (Math.round(cov.empty * 10) / 10).toString().replace('.', '٫');
+    var totTxt = cov.total.toString().replace('.', '٫');
+    setNote('الكود ده فيه ' + secsTxt + ' ثواني فاضية من ' + totTxt + ' — مش هيطلع فيديو كامل. ابعت البرومبت تاني للموديل يغطّي المدة كلها بمشاهد. ' +
+      '<button id="force" style="margin-inline-start:8px;border:1px solid #E3A0A0;background:#fff;color:#B4232A;font-family:\'TW\';font-weight:700;font-size:12.5px;border-radius:8px;padding:6px 10px;cursor:pointer">صدّر بره</button>', 'bad');
+    document.getElementById('force').onclick = function () { sendExport(code); };
+    return;
+  }
+  sendExport(code);
+};
+async function sendExport(code) {
   expBtn.disabled = true;
   setNote('بيبعت للطابور…', 'busy');
   try {
@@ -554,29 +516,184 @@ expBtn.onclick = async function () {
     setNote('مش قادر أوصل للسيرفر. اتأكد إن النت شغال وجرّب تاني.', 'bad');
     expBtn.disabled = false;
   }
-};
+}
 document.getElementById('track').onclick = function (e) {
   var r = this.getBoundingClientRect();
   var p = 1 - (e.clientX - r.left) / r.width;
   tNow = Math.max(0, Math.min(1, p)) * dur;
 };
 
-/* ---------- templates tab ---------- */
-var grid = document.getElementById('tplgrid');
-TPL.forEach(function (t, i) {
-  var el = document.createElement('div');
-  el.className = 'tpl';
-  el.innerHTML = '<h3>' + t.n + '</h3><p>' + t.d + '</p><div class="sw"><span style="background:' + t.sw + '"></span>' +
-    '<span style="background:#F4F7FB"></span><span style="background:#24364B"></span></div>';
-  el.onclick = function () {
-    document.querySelector('.tab[data-view="editor"]').click();
-    selectTpl(i);
-  };
-  grid.appendChild(el);
-});
+/* ---------- المشاريع ---------- */
+var STORE = 'fream.projects.v1';
+var projects = [], CUR = null;
+var saveTimer = null;
+
+function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function nowISO() { return new Date().toISOString(); }
+
+function loadStore() {
+  try { projects = JSON.parse(localStorage.getItem(STORE) || '[]') || []; } catch (e) { projects = []; }
+  if (!Array.isArray(projects)) projects = [];
+}
+function persist() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(projects));
+    return true;
+  } catch (e) {
+    setNote('مساحة الحفظ على الجهاز خلصت، فالمشروع مش بيتحفظ دلوقتي. امسح مشاريع قديمة من تاب «المشاريع» وجرّب تاني.', 'bad');
+    return false;
+  }
+}
+function snapshot() {
+  if (!CUR) return;
+  CUR.name = document.getElementById('pname').value.trim() || 'مشروع بدون اسم';
+  CUR.desc = document.getElementById('desc').value;
+  CUR.prompt = document.getElementById('prompt').value;
+  CUR.code = document.getElementById('code').value;
+  CUR.w = CANVAS.w; CUR.h = CANVAS.h;
+  CUR.updated = nowISO();
+}
+function saveNow() {
+  if (!CUR) return;
+  snapshot();
+  var i = projects.findIndex(function (x) { return x.id === CUR.id; });
+  if (i < 0) projects.unshift(CUR); else projects[i] = CUR;
+  persist();
+  renderProjects();
+}
+function markDirty() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 500);
+}
+function newProject(openIt) {
+  var p = { id: uid(), name: 'مشروع جديد', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() };
+  projects.unshift(p);
+  persist();
+  renderProjects();
+  if (openIt !== false) openProject(p.id);
+}
+function openProject(id) {
+  var p = projects.find(function (x) { return x.id === id; });
+  if (!p) return;
+  CUR = p;
+  CANVAS = { w: p.w || 1080, h: p.h || 1920 };
+  document.getElementById('pname').value = p.name || 'مشروع بدون اسم';
+  document.getElementById('desc').value = p.desc || '';
+  document.getElementById('prompt').value = p.prompt || '';
+  document.getElementById('code').value = p.code || '';
+  applyCanvas();
+  document.getElementById('pbadge').textContent = CANVAS.w < CANVAS.h ? 'شورتس ٩:١٦' : 'عادي ١٦:٩';
+  document.querySelector('.tab[data-view="editor"]').click();
+  if ((p.code || '').trim()) { runCode(p.code); lastPreviewed = p.code; } else { showWaiting(); lastPreviewed = null; }
+  updatePreviewBtn();
+  window.scrollTo(0, 0);
+}
+function renderProjects() {
+  var box = document.getElementById('plist');
+  if (!box) return;
+  if (!projects.length) {
+    box.innerHTML = '<div class="pempty">مفيش مشاريع لسه. ابدأ من المحرر وكل شغل بيتحفظ لوحده.</div>';
+    return;
+  }
+  box.innerHTML = '';
+  projects.slice().sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); }).forEach(function (p) {
+    var el = document.createElement('div');
+    el.className = 'pcard' + (CUR && p.id === CUR.id ? ' cur' : '');
+    var d = new Date(p.updated || Date.now());
+    var date = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+    var size = (p.w || 1080) < (p.h || 1920) ? 'شورتس' : 'عادي';
+    el.innerHTML = '<div class="prow"><div class="pnm"></div><div class="pmeta">' + date + ' · ' + size + '</div></div>' +
+      '<div class="pacts"><button class="mini" data-a="open">افتح</button><button class="mini" data-a="ren">غيّر الاسم</button>' +
+      '<button class="mini" data-a="dup">انسخ</button><button class="mini del" data-a="del">امسح</button></div>';
+    el.querySelector('.pnm').textContent = p.name || 'مشروع بدون اسم';
+    el.querySelector('[data-a="open"]').onclick = function () { openProject(p.id); };
+    el.querySelector('[data-a="ren"]').onclick = function () {
+      var v = prompt('اسم المشروع:', p.name || '');
+      if (v === null) return;
+      p.name = v.trim() || 'مشروع بدون اسم';
+      p.updated = nowISO();
+      persist(); renderProjects();
+      if (CUR && CUR.id === p.id) document.getElementById('pname').value = p.name;
+    };
+    el.querySelector('[data-a="dup"]').onclick = function () {
+      var c = JSON.parse(JSON.stringify(p));
+      c.id = uid(); c.name = (p.name || 'مشروع') + ' — نسخة'; c.updated = nowISO();
+      projects.unshift(c); persist(); renderProjects();
+    };
+    el.querySelector('[data-a="del"]').onclick = function () {
+      if (!confirm('تمسح «' + (p.name || 'مشروع') + '»؟')) return;
+      projects = projects.filter(function (x) { return x.id !== p.id; });
+      persist();
+      if (CUR && CUR.id === p.id) { CUR = null; newProject(true); }
+      renderProjects();
+    };
+    box.appendChild(el);
+  });
+}
+
+/* ---------- المعاينة: بالزرار ---------- */
+var lastPreviewed = null;
+function updatePreviewBtn() {
+  var code = document.getElementById('code').value;
+  var b = document.getElementById('run');
+  var dirty = code.trim() && code !== lastPreviewed;
+  b.textContent = dirty ? 'معاينة · فيه تعديل جديد' : 'معاينة';
+  b.classList.toggle('dirty', !!dirty);
+}
+function showWaiting() {
+  stop();
+  stage.srcdoc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
+    'html,body{margin:0;height:100%;background:#0E1620;font-family:sans-serif}' +
+    'div{height:100%;display:flex;align-items:center;justify-content:center;color:#8FA3BA;font-size:15px;text-align:center;padding:20px;line-height:1.9}' +
+    '</style></head><body><div>لسه مفيش كود.<br>الصق الكود في خطوة ٣ واضغط «معاينة».</div></body></html>';
+  dur = 0; tNow = 0;
+  document.getElementById('tc').textContent = '00:00 / 00:00';
+  document.getElementById('fill').style.inset = '0 100% 0 0';
+}
+
+/* ---------- لصق ---------- */
+document.getElementById('paste').onclick = async function () {
+  var box = document.getElementById('code');
+  try {
+    var txt = await navigator.clipboard.readText();
+    if (!txt || !txt.trim()) {
+      box.focus();
+      setNote('الكليبورد فاضي. الصق هنا بنفسك (اضغط مطوّل واختار لصق).');
+      return;
+    }
+    box.value = txt;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    setNote('الكود اتلزق. دوس «معاينة» تشوفه.');
+  } catch (e) {
+    box.focus();
+    setNote('المتصفح مش سامحلي أقرا الكليبورد. الصق هنا بنفسك (اضغط مطوّل على الصندوق واختار لصق).');
+  }
+};
 
 /* ---------- boot ---------- */
-renderChips();
-selectTpl(0);
+loadStore();
+document.getElementById('desc').addEventListener('input', markDirty);
+document.getElementById('code').addEventListener('input', function () {
+  updatePreviewBtn();
+  markDirty();
+});
+document.getElementById('pname').addEventListener('input', markDirty);
+document.getElementById('newproj').onclick = function () { saveNow(); newProject(true); };
+document.querySelector('.tab[data-view="projects"]').addEventListener('click', renderProjects);
+document.getElementById('mk').onclick = function () { refreshPrompt(); markDirty(); };
+document.getElementById('run').onclick = function () {
+  var code = document.getElementById('code').value;
+  if (!code.trim()) { setNote('الصق الكود في خطوة ٣ الأول.', 'bad'); document.getElementById('code').focus(); return; }
+  runCode(code);
+  lastPreviewed = code;
+  updatePreviewBtn();
+};
+if (projects.length) { openProject(projects[0].id); }
+else { CUR = { id: uid(), name: 'مشروع جديد', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() }; projects.unshift(CUR); persist(); }
+applyCanvas();
+showWaiting();
+updatePreviewBtn();
+renderProjects();
+document.getElementById('pname').value = (CUR && CUR.name) || 'مشروع جديد';
 </script>
 </body></html>
