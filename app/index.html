@@ -761,13 +761,16 @@ function fmt(s) {
   return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r.toFixed(1).replace('.0', '');
 }
 function frame(t) {
-  if (playing) { tNow += (performance.now() - last) / 1000; if (tNow > dur) tNow = 0; }
+  if (playing) {
+    tNow += (performance.now() - last) / 1000;
+    if (tNow >= dur) { tNow = dur; playing = false; pico.className = 'tri'; }
+  }
   last = performance.now();
   var w = stage.contentWindow;
   if (w && w.fream) {
     try {
-      var cw = stage.clientWidth || 1;
-      var k = cw / CANVAS.w;
+      var cw = stage.clientWidth || 1, chh = stage.clientHeight || 1;
+      var k = Math.min(cw / CANVAS.w, chh / CANVAS.h);
       if (Math.abs((w.__k || 0) - k) > 0.0005) { w.__k = k; w.document.documentElement.style.setProperty('--k', k); }
       w.fream.seek(tNow);
     } catch (e) {}
@@ -951,8 +954,8 @@ async function runCode(src) {
     try {
       w.fream.collect();
       dur = w.fream.duration() || 8;
-      tNow = 0; playing = true; last = performance.now();
-      pico.className = 'pause';
+      tNow = 0; playing = false; last = performance.now();
+      pico.className = 'tri';
       frame(0);
     } catch (e) { if (!lastErr) err.textContent = 'المعاينة وقفت: ' + arError(e && e.message) + '.'; }
   };
@@ -960,6 +963,7 @@ async function runCode(src) {
 document.getElementById('run').onclick = function () { runCode(document.getElementById('code').value); };
 
 document.getElementById('play').onclick = function () {
+  if (!playing && tNow >= dur - 0.01) tNow = 0;
   playing = !playing; last = performance.now();
   pico.className = playing ? 'pause' : 'tri';
 };
