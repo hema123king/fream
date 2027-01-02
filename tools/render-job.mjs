@@ -107,8 +107,49 @@ function analyzeMotion(file, fpsA = 2, size = 48, maxDiff = 16, minStill = 1.2) 
     longStretches: stretches.filter(s => s.to - s.from >= minStill).map(s => ({ from: r2(s.from), to: r2(s.to), len: r2(s.to - s.from) }))
   };
 }
+/* ---- فاضي: نسبة البكسلات المختلفة عن لون الخلفية الغالب ---- */
+function analyzeFill(file, fpsA = 2, size = 32, tol = 44, maxEmpty = 0.58) {
+  const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file,
+    '-vf', `fps=${fpsA},scale=${size}:${size}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { maxBuffer: 512 * 1024 * 1024 });
+  const px = size * size * 3, n = Math.floor(raw.length / px);
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    const f = raw.subarray(i * px, (i + 1) * px);
+    const bins = new Map();
+    for (let k = 0; k < px; k += 3) {
+      const key = ((f[k] >> 4) << 8) | ((f[k + 1] >> 4) << 4) | (f[k + 2] >> 4);
+      bins.set(key, (bins.get(key) || 0) + 1);
+    }
+    let bestKey = 0, bestCount = -1;
+    for (const [k, c] of bins) if (c > bestCount) { bestCount = c; bestKey = k; }
+    const br = ((bestKey >> 8) & 15) * 17, bg = ((bestKey >> 4) & 15) * 17, bb = (bestKey & 15) * 17;
+    let near = 0;
+    for (let k = 0; k < px; k += 3) {
+      if (Math.abs(f[k] - br) + Math.abs(f[k + 1] - bg) + Math.abs(f[k + 2] - bb) <= tol) near++;
+    }
+    frames.push({ t: +(i / fpsA).toFixed(2), share: +(near / (px / 3)).toFixed(3) });
+  }
+  const stretches = [];
+  let cur = null;
+  for (const fr of frames) {
+    if (fr.share >= maxEmpty) {
+      if (!cur) cur = { from: fr.t, to: fr.t, share: fr.share };
+      else { cur.to = fr.t; cur.share = Math.max(cur.share, fr.share); }
+    } else if (cur) { stretches.push(cur); cur = null; }
+  }
+  if (cur) stretches.push(cur);
+  return {
+    maxShare: frames.reduce((a, f) => Math.max(a, f.share), 0),
+    emptyStretches: stretches.filter(s => s.to - s.from >= 0.5)
+      .map(s => ({ from: +s.from.toFixed(2), to: +s.to.toFixed(2), share: s.share })),
+    frames: frames.filter(f => f.share >= maxEmpty).length
+  };
+}
+
 try {
   const motion = analyzeMotion(out);
+  motion.fill = analyzeFill(out);
   fs.writeFileSync(path.join(repo, 'renders', id + '.json'), JSON.stringify(motion));
   console.log('motion', JSON.stringify(motion));
 } catch (e) {
