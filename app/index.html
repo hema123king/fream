@@ -28,6 +28,8 @@ body{padding-bottom:60px;overflow-x:hidden}
   display:flex;align-items:center;justify-content:center;font-weight:700;color:#5B7089;font-size:13px}
 
 .wrap{width:100%;max-width:880px;margin:0 auto;padding:26px 20px 0}
+.foot{max-width:880px;margin:8px auto 26px;padding:0 20px;text-align:center;font-size:13px}
+.foot a{color:#7A8AA0;text-decoration:none;border-bottom:1px dotted #C9D4E2;padding-bottom:2px}
 .view{display:none}
 .view.on{display:block}
 
@@ -160,7 +162,6 @@ textarea[readonly]{background:#FBFCFE}
     <div class="tabs">
       <button class="tab on" data-view="editor">المحرر</button>
       <button class="tab" data-view="templates">القوالب</button>
-      <button class="tab" data-view="help">مساعدة</button>
     </div>
   </div>
   <div class="topL"><span>الإصدار ١</span><div class="av">إب</div></div>
@@ -206,57 +207,11 @@ textarea[readonly]{background:#FBFCFE}
 
   <!-- ============ القوالب ============ -->
   <div class="view" id="v-templates">
-    <div class="step">
-      <div class="head"><div class="lbl">قوالب تبدأ منها</div><span class="hint">بتتحط في خانة الكود وتشتغل زي ما هي</span></div>
+    <div class="step" style="padding:14px">
       <div class="grid" id="tplgrid"></div>
     </div>
   </div>
-
-  <!-- ============ مساعدة ============ -->
-  <div class="view" id="v-help">
-    <div class="doc">
-      <h2>إيه اللي المنصة بتستقبله</h2>
-      <p>ملف واحد HTML فيه CSS و JS. مفيش مكتبات خارجية، مفيش صور خارجية، مفيش طلبات شبكة. أي حاجة على الشاشة لازم تكون دالة في الزمن: المحرك بينادي <code>fream.seek(t)</code> وبيصوّر الإطار، فمفيش مؤقتات ولا أنيميشن CSS.</p>
-
-      <h2>العقد — ٤ حاجات</h2>
-      <table>
-        <tr><th>الحاجة</th><th>الشكل</th><th>المعنى</th></tr>
-        <tr><td>الجذر</td><td><code>&lt;div id="root" data-duration="12"&gt;</code></td><td>المدة الكلية بالثواني</td></tr>
-        <tr><td>مشهد</td><td><code>&lt;section data-start="0" data-duration="4"&gt;</code></td><td>بيظهر من الثانية ٠ لـ ٤</td></tr>
-        <tr><td>عنصر متحرك</td><td><code>data-in="250" data-dur="700" data-anim="rise"</code></td><td>بيبدأ بعد ٢٥٠ مللي من بداية المشهد، حركته ٧٠٠ مللي</td></tr>
-        <tr><td>المتحكم</td><td><code>fream.seek(t)</code></td><td>الزمن بالثواني — ده اللي بيحرّك كل حاجة</td></tr>
-      </table>
-
-      <h2>قيم الحركة</h2>
-      <p><code>data-anim</code>: <code>rise</code> <code>drop</code> <code>slide</code> <code>slideL</code> <code>pop</code> <code>grow</code> <code>draw</code> <code>wipe</code></p>
-      <p><code>data-ease</code>: <code>power4.out</code> <code>power2.inOut</code> <code>expo.out</code> <code>sine.inOut</code> <code>back.out</code> <code>linear</code> — و<code>data-distance</code> بالبكسل.</p>
-      <p>وشريط تقدم: <code>data-progress</code> على العنصر، وبيتحسب من <code>data-start</code> و<code>data-duration</code> بتوعه.</p>
-
-      <h2>أقل مثال شغّال</h2>
-      <pre>&lt;style&gt;
-  .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB}
-  .t{font-size:110px;font-weight:900;color:#24364B}
-&lt;/style&gt;
-
-&lt;section class="s" data-start="0" data-duration="3"&gt;
-  &lt;div class="t" data-in="0" data-dur="700" data-anim="rise"&gt;فريم موشن&lt;/div&gt;
-&lt;/section&gt;
-
-&lt;section class="s" data-start="3" data-duration="3" style="background:#24364B"&gt;
-  &lt;div class="t" style="color:#fff" data-in="0" data-dur="700" data-anim="pop"&gt;من كود&lt;/div&gt;
-&lt;/section&gt;</pre>
-
-      <h2>الأفكار الأربعة (من ريموشن، من غير كوده)</h2>
-      <p><b>composition</b> — المشهد شجرة على خط زمني مطلق، مش سلسلة أوامر.</p>
-      <p><b>sequence</b> — تسلسل متداخل: جوه المشهد توقيت فرعي بيبدأ من صفر.</p>
-      <p><b>interpolate</b> — <code>interpolate(t,[a,b],[x,y],ease)</code>: قيمة بتتغيّر بنسبة، مش حركة جاهزة.</p>
-      <p><b>spring</b> — ارتداد بسيط: تجاوز بسيط وبعدين استقرار، بدل منحنى ثابت.</p>
-
-      <h2>ممنوع</h2>
-      <p><code>requestAnimationFrame</code> · <code>Date.now</code> · <code>setTimeout</code> · <code>@keyframes</code> · <code>transition</code> · أي <code>src</code> خارجي · أي مكتبة. أي واحدة من دول بتخلي الرندر يطلع مختلف عن المعاينة.</p>
-    </div>
-  </div>
-</div>
+<div class="foot"><a href="help.html">العقد والقواعد</a></div>
 
 <script>
 /* ---------- views ---------- */
@@ -274,84 +229,107 @@ var TPL = [
   {
     n: 'برومو فاتح', sw: '#1A73E8', d: 'ثلاث لقطات نص + لوجو في الآخر. ١٢ ثانية.',
     spec: [
-      '- البالِت: #1A73E8 أساسي، #EAF2FE خلفية فاتحة، #24364B نص، #FFFFFF كروت.',
-      '- الخط: Tajawal Bold للعناوين (118px)، Regular للشرح (28px).',
-      '- أنواع المشاهد: لقطة لوجو + اسم، لقطة جملة على خلفية فاتحة، لقطة ختام على خلفية داكنة.',
-      '- الحركة: pop بـ back.out للوجو، rise بـ power4.out للنص، مسافة 40px.',
-      '- اللقطات كلها في النص، مفيش صور ولا أشكال مركبة.'
+      '- الألوان: أزرق #1A73E8 أساسي، خلفية فاتحة #EAF2FE و#F4F7FB، نص #24364B، أبيض للكروت.',
+            '- الخط: Tajawal Bold للعناوين.',
+            '- المزاج: نضيف وهادي، شركة تقنية بتتكلم بثقة.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB}\n' +
+    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB;overflow:hidden}\n' +
       '.t{font-size:118px;font-weight:900;color:#24364B}\n' +
-      '.k{width:220px;height:220px;border-radius:64px;background:#1A73E8;color:#fff;font-size:96px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 30px}</style>\n' +
-      '<section class="s" data-start="0" data-duration="4"><div style="text-align:center"><div class="k" data-in="0" data-dur="700" data-anim="pop" data-ease="back.out">ف</div>' +
-      '<div class="t" data-in="250" data-dur="700" data-anim="rise">فريم موشن</div></div></section>\n' +
-      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE"><div class="t" style="color:#1A73E8" data-in="0" data-dur="800" data-anim="slide">فيديو من كود</div></section>\n' +
-      '<section class="s" data-start="8" data-duration="4" style="background:#24364B"><div class="t" style="color:#fff" data-in="0" data-dur="900" data-anim="pop">فريم موشن</div></section>'
+      '.sm{font-size:30px;font-weight:400;color:#5B7089;margin-top:14px}\n' +
+      '.k{width:220px;height:220px;border-radius:64px;background:#1A73E8;color:#fff;font-size:96px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 30px}\n' +
+      '.blob{position:absolute;width:780px;height:780px;border-radius:50%;background:#EAF2FE}\n' +
+      '.blob2{position:absolute;width:420px;height:420px;border-radius:50%;background:#DCE9FB}\n' +
+      '.rule{width:520px;height:12px;border-radius:6px;background:#1A73E8;margin:30px auto 0}</style>\n' +
+      '<div id="root" data-duration="12">\n' +
+      '<section class="s" data-start="0" data-duration="4">' +
+      '<div class="blob" data-parallax="1" style="left:-240px;top:-200px"></div>' +
+      '<div class="blob2" data-parallax="-1.3" style="right:-140px;bottom:-160px"></div>' +
+      '<div style="position:relative;text-align:center">' +
+      '<div class="k" data-in="0" data-dur="700" data-anim="pop" data-ease="back.out">ف</div>' +
+      '<div class="t" data-in="350" data-dur="800" data-anim="rise">فريم موشن</div>' +
+      '<div class="rule" data-in="1100" data-dur="700" data-anim="grow"></div></div></section>\n' +
+      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE">' +
+      '<div class="blob" data-parallax="-1.1" style="right:-280px;top:-220px;background:#DCE9FB"></div>' +
+      '<div style="position:relative;text-align:center">' +
+      '<div class="t" style="color:#1A73E8" data-in="0" data-dur="800" data-anim="slide">فيديو من كود</div>' +
+      '<div class="sm" data-in="700" data-dur="700" data-anim="rise">من غير مونتاج ولا برامج</div>' +
+      '<div class="rule" data-in="1900" data-dur="800" data-anim="grow" style="background:#24364B"></div></div></section>\n' +
+      '<section class="s" data-start="8" data-duration="4" style="background:#24364B">' +
+      '<div class="blob" data-parallax="1.2" style="left:-220px;bottom:-280px;background:#2E445E"></div>' +
+      '<div style="position:relative;text-align:center">' +
+      '<div class="t" style="color:#fff" data-in="0" data-dur="900" data-anim="pop">فريم موشن</div>' +
+      '<div class="sm" style="color:#B9C7D8" data-in="600" data-dur="700" data-anim="rise">اكتب الوصف وخلّي المنصة تعمل الفيديو</div>' +
+      '<div class="rule" data-in="1700" data-dur="900" data-anim="grow" style="background:#F39A32"></div></div></section>\n' +
+      '</div>'
   },
   {
     n: 'أرقام', sw: '#16A36A', d: 'بطاقتين أرقام بتدخل من اليمين. ٨ ثواني.',
     spec: [
-      '- البالِت: #16A36A للأرقام، #F4F7FB خلفية، #24364B نص، #FFFFFF كروت بحدود #E3EAF3.',
-      '- الخط: Tajawal Bold للأرقام (96px)، Regular للتسمية (28px).',
-      '- أنواع المشاهد: لقطة واحدة فيها بطاقتين جانب بعض (420×280، نصف قطر 28).',
-      '- الحركة: slide من اليمين بـ power4.out، البطاقة التانية بتتأخر 180 مللي.',
-      '- الأرقام عربية-هندية (٢٤، ٣×).'
+      '- الألوان: أخضر #16A36A للأرقام، أبيض للكروت، خلفية #F4F7FB، نص #24364B.',
+            '- الخط: Tajawal Bold للأرقام.',
+            '- المزاج: أرقام كبيرة وواضحة، لغة أعمال.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;background:#F4F7FB}\n' +
+    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px;background:#F4F7FB;overflow:hidden}\n' +
       '.c{width:420px;height:280px;border-radius:28px;background:#fff;border:2px solid #E3EAF3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}\n' +
-      '.n{font-size:96px;font-weight:900;color:#16A36A}.l{font-size:28px;color:#7A8AA0}</style>\n' +
+      '.n{font-size:96px;font-weight:900;color:#16A36A}.l{font-size:28px;color:#7A8AA0}\n' +
+      '.blob{position:absolute;width:900px;height:900px;border-radius:50%;background:#E9F6F0}\n' +
+      '.cap{position:absolute;bottom:120px;right:0;left:0;text-align:center;font-size:44px;font-weight:900;color:#24364B}</style>\n' +
+      '<div id="root" data-duration="8">\n' +
       '<section class="s" data-start="0" data-duration="8">' +
+      '<div class="blob" data-parallax="1.1" style="left:-320px;top:-260px"></div>' +
       '<div class="c" data-in="0" data-dur="700" data-anim="slide"><div class="n">٢٤</div><div class="l">بيزنس في شهر</div></div>' +
-      '<div class="c" data-in="180" data-dur="700" data-anim="slide"><div class="n">٣×</div><div class="l">مشاهدات أكتر</div></div>' +
-      '</section>'
+      '<div class="c" data-in="350" data-dur="700" data-anim="slide"><div class="n">٣×</div><div class="l">مشاهدات أكتر</div></div>' +
+      '<div class="cap" data-in="2200" data-dur="700" data-anim="rise">في شهر واحد بس</div>' +
+      '<div class="cap" data-in="4200" data-dur="800" data-anim="rise" style="bottom:60px;font-size:30px;color:#7A8AA0">أرقام بتتكلم</div>' +
+      '</section></div>'
   },
   {
-    n: 'لوجو', sw: '#F39A32', d: 'لوجو بيدخل ويستقر. ٥ ثواني.',
+    n: 'لوجو', sw: '#F39A32', d: 'لوجو بيدخل وبعده الاسم. ٥ ثواني.',
     spec: [
-      '- البالِت: #24364B خلفية داكنة، #F39A32 للوجو، #FFFFFF للنص.',
-      '- الخط: Tajawal Bold (64px) للاسم، اللوجو حرف واحد 140px.',
-      '- أنواع المشاهد: لقطة واحدة: اللوجو فوق والاسم تحته، في النص.',
-      '- الحركة: pop بـ back.out للوجو (800 مللي)، rise للاسم بعد 400 مللي.',
-      '- مدة قصيرة ٥ ثواني، مفيش كابشن.'
+      '- الألوان: خلفية داكنة #24364B، برتقالي #F39A32 للوجو، أبيض للنص.',
+            '- الخط: Tajawal Bold.',
+            '- المزاج: قوي ومباشر، لقطة واحدة.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#24364B}\n' +
+    code: '<style>.s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#24364B;overflow:hidden}\n' +
       '.k{width:300px;height:300px;border-radius:88px;background:#F39A32;color:#fff;font-size:140px;font-weight:900;display:flex;align-items:center;justify-content:center}\n' +
-      '.n{margin-top:34px;font-size:64px;font-weight:900;color:#fff;text-align:center}</style>\n' +
-      '<section class="s" data-start="0" data-duration="5"><div style="text-align:center">' +
+      '.n{margin-top:34px;font-size:64px;font-weight:900;color:#fff;text-align:center}\n' +
+      '.sm{margin-top:14px;font-size:28px;color:#B9C7D8;text-align:center}\n' +
+      '.ring{position:absolute;width:420px;height:420px;border-radius:50%;border:6px solid #F39A32;opacity:.5}\n' +
+      '.blob{position:absolute;width:760px;height:760px;border-radius:50%;background:#2E445E}</style>\n' +
+      '<div id="root" data-duration="5">\n' +
+      '<section class="s" data-start="0" data-duration="5">' +
+      '<div class="blob" data-parallax="1.3" style="right:-260px;bottom:-240px"></div>' +
+      '<div style="position:relative;text-align:center">' +
+      '<div class="ring" data-in="0" data-dur="1200" data-anim="pop" data-ease="sine.inOut" style="left:50%;top:50%;margin:-210px 0 0 -210px"></div>' +
       '<div class="k" data-in="0" data-dur="800" data-anim="pop" data-ease="back.out">ف</div>' +
-      '<div class="n" data-in="400" data-dur="700" data-anim="rise">فريم موشن</div></div></section>'
+      '<div class="n" data-in="500" data-dur="700" data-anim="rise">فريم موشن</div>' +
+      '<div class="sm" data-in="1600" data-dur="700" data-anim="rise">موشن جرافيك من الكود</div></div>' +
+      '</section></div>'
   }
 ];
 var SEL = 0;
 
 /* ---------- prompt ---------- */
-function buildPrompt(desc, tpl) {
-  var d = (desc || '').trim();
+function buildPrompt(d, tpl) {
   return [
-'اصنع فيديو موشن جرافيك واحد بصيغة ملف HTML واحد، بالقالب اللي تحت بالحرف. مفيش شرح، الكود بس.',
+'انت مصمم موشن جرافيك. اعمل فيديو واحد من الوصف اللي تحت. انت اللي تقرر المشاهد والحركات وأحجام العناصر والترتيب. مفيش شرح، الكود بس.',
 '',
 'الوصف:',
 '«' + d + '»',
 '',
-'القالب: ' + tpl.n,
+'هوية القالب: ' + tpl.n,
 tpl.spec.join('\n'),
 '',
-'العقد (لازم يتحقق حرفيًا):',
-'1) <div id="root" data-duration="المدة بالثواني"> فيه كل حاجة.',
-'2) كل مشهد: <section data-start="ثانية" data-duration="ثواني"> بدون تداخل وبدون فراغات.',
-'3) كل عنصر متحرك: data-in="مللي" data-dur="مللي" data-anim="rise|drop|slide|slideL|pop|grow|draw|wipe" data-ease="power4.out|expo.out|back.out|sine.inOut" data-distance="بكسل".',
-'4) شريط تقدم: data-progress. كابشن كاريوكي: class="cap karaoke" وجواه span.w لكل كلمة.',
-'5) الحركة كلها من fream.seek(t). ممنوع requestAnimationFrame أو Date.now أو setTimeout أو @keyframes أو transition أو أي مكتبة أو أي src خارجي.',
-'6) المقاس 1920×1080، 30 إطار/ثانية، فلات 2D بس: مستطيلات ودواير ومسارات. ممنوع 3D وإيموجي وصور.',
+'القواعد التقنية (إلزامية):',
+'1) ملف HTML واحد فيه CSS و JS، والرسم بالكود: مستطيلات ودواير ومسارات وخطوط. مفيش صور ولا عناصر جاهزة.',
+'2) الكادر 1920×1080، 30 إطار/ثانية.',
+'3) الرندر بيتحسب من دالة الوقت بس: <div id="root" data-duration="المدة"> وكل مشهد <section data-start="ثانية" data-duration="ثواني"> وكل عنصر متحرك data-in="مللي" data-dur="مللي" data-anim="rise|drop|slide|slideL|pop|grow|draw|wipe" data-ease="power4.out|expo.out|back.out|sine.inOut|linear" data-distance="بكسل". شريط تقدم: data-progress.',
+'4) ممنوع requestAnimationFrame أو Date.now أو setTimeout أو setInterval أو @keyframes أو transition أو أي مكتبة أو أي src خارجي.',
+'5) ممنوع أي إطار فاضي أو لحظة ساكنة: كل ثانية لازم يكون فيها عنصر ظاهر وبيتحرك، وأول فريم في كل مشهد فيه عنصر ظاهر.',
+'6) فلات 2D بس: ممنوع 3D وإيموجي وصور.',
 '7) كل كلمة عربية في نص واحد متواصل، ممنوع span لكل حرف.',
 '',
-'استخدم الأفكار دي:',
-'- composition: المشهد شجرة على خط زمني مطلق.',
-'- sequence: تسلسل متداخل، توقيت فرعي جوه المشهد.',
-'- interpolate(t,[a,b],[x,y],ease): القيمة بتتغيّر بنسبة مش حركة جاهزة.',
-'- spring: ارتداد بسيط (تجاوز وبعدين استقرار).',
-'',
-'كل عنصر لازم يتحرك. مفيش إطار ساكن.'
+'أي كود مش متوافق مع القواعد دي المنصة بترفضه.'
   ].join('\n');
 }
 function refreshPrompt() {
@@ -422,8 +400,21 @@ function guessDur(src) {
   if (!max && d) max = parseFloat(d[1]);
   return max || 8;
 }
+var codeOk = true, codeProblems = [];
+function checkCode(src) {
+  var p = [];
+  if (!/<section[^>]*data-start=/.test(src)) p.push('مفيش مشاهد <section data-start> فمفيش تقسيم زمني.');
+  if (!/data-in=/.test(src) && !/data-parallax=/.test(src)) p.push('مفيش أي عنصر متحرك (data-in أو data-parallax).');
+  var banned = ['requestAnimationFrame', 'setTimeout', 'setInterval', 'Date.now', '@keyframes', 'transition:', 'export default', 'motionFrame', 'gsap', 'anime(', 'import '];
+  var found = banned.filter(function (b) { return src.indexOf(b) !== -1; });
+  if (found.length) p.push('فيه حاجات المحرك مش بيفهمها: ' + found.join('، ') + '.');
+  if (!/data-duration=/.test(src)) p.push('مفيش data-duration للمدة.');
+  return p;
+}
 function runCode(src) {
   stop();
+  codeProblems = checkCode(src);
+  codeOk = codeProblems.length === 0;
   if (!/id=["']root["']/.test(src)) {
     src = '<div id="root" data-duration="' + guessDur(src) + '">' + src + '</div>';
   }
@@ -438,7 +429,7 @@ function runCode(src) {
     '</body></html>';
   stage.srcdoc = doc;
   var err = document.getElementById('err');
-  err.textContent = '';
+  err.textContent = codeOk ? '' : 'الكود ده مش متوافق مع محرك فريم موشن: ' + codeProblems.join(' ') + ' انسخ البرومبت من جديد من خطوة ٢ وابعت لـAI يكتب بالعقد اللي فيه، أو اختار قالب من فوق.';
   stage.onload = function () {
     var w = stage.contentWindow;
     try {
@@ -451,6 +442,12 @@ function runCode(src) {
   };
 }
 document.getElementById('run').onclick = function () { runCode(document.getElementById('code').value); };
+var codeTimer = null;
+document.getElementById('code').addEventListener('input', function () {
+  var v = this.value;
+  clearTimeout(codeTimer);
+  codeTimer = setTimeout(function () { runCode(v); }, 700);
+});
 document.getElementById('play').onclick = function () {
   playing = !playing; last = performance.now();
   pico.className = playing ? 'pause' : 'tri';
@@ -495,6 +492,12 @@ async function poll(id) {
 expBtn.onclick = async function () {
   var code = document.getElementById('code').value;
   if (!code.trim()) { setNote('خانة الكود فاضية.', 'bad'); return; }
+  codeProblems = checkCode(code);
+  codeOk = codeProblems.length === 0;
+  if (!codeOk) {
+    setNote('مش هينفع أصدّر الكود ده: ' + codeProblems.join(' ') + ' صلّح الكود الأول (أو اختار قالب من فوق) وبعدها ابعت تاني.', 'bad');
+    return;
+  }
   expBtn.disabled = true;
   setNote('بيبعت للطابور…', 'busy');
   try {
