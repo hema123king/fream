@@ -326,6 +326,18 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 .pacts{margin-top:11px;gap:7px}
 .pacts .mini{border-radius:11px;padding:7px 12px;font-size:12px}
 .pacts .mini[data-a="open"]{background:#1A73E8;color:#fff}
+
+.subcard{background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);
+  padding:13px 15px;font-size:13.5px;font-weight:700;line-height:1.8;margin-bottom:14px;color:#111}
+.themebar{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid var(--ink);border-radius:18px;
+  box-shadow:3px 3px 0 var(--ink);padding:9px 12px;margin-bottom:14px}
+.thlbl{font-size:12px;font-weight:900;color:#111;margin-inline-end:2px}
+.th{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid #111;box-shadow:2px 2px 0 #111;cursor:pointer;padding:0}
+.th.on{outline:3px solid #111;outline-offset:2px}
+html[data-accent="7C4DFF"]{--blue:#7C4DFF;--blue2:#6B3BE8}
+html[data-accent="0E9F6E"]{--blue:#0E9F6E;--blue2:#0B8A5F}
+html[data-accent="D6285B"]{--blue:#D6285B;--blue2:#BC1F4E}
+html[data-accent="111111"]{--blue:#111111;--blue2:#000000}
 </style></head>
 <body>
 <div id="lock">
@@ -394,7 +406,7 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 <div class="top">
   <div class="brand">
     <div class="mark">ف</div>
-    <div class="htxt"><div class="bname">فريم موشن</div><div class="hsub">اكتب فكرتك، خد البرومبت، الصق الكود، طلّع فيديو.</div></div>
+    <div class="htxt"><div class="bname">فريم موشن</div></div>
     <div class="tabs">
       <button class="tab on" data-view="editor">المحرر</button>
       <button class="tab" data-view="projects">المشاريع</button>
@@ -411,6 +423,7 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
       <input class="pname" id="pname" value="" placeholder="اسم المشروع" aria-label="اسم المشروع">
       <button class="mini" id="newproj">مشروع جديد</button>
     </div>
+    <div class="subcard">اكتب فكرتك ← خد البرومبت ← الصق الكود ← طلّع فيديو جاهز.</div>
     <div class="sample" id="sample">
       <div class="srow">
         <div class="svid"><video id="svid" muted playsinline autoplay preload="auto" poster="sample.jpg"></video></div>
@@ -419,6 +432,14 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
           <div class="sdesc">ده مثال بس، من نفس المحرك. المحرك اللي تحت بيشتغل على كودك انت لوحده — مفيش أي مثال بيدخل في المعاينة.</div>
         </div>
       </div>
+    </div>
+    <div class="themebar">
+      <span class="thlbl">اللون</span>
+      <button class="th on" data-accent="1A73E8" style="--c:#1A73E8" aria-label="أزرق"></button>
+      <button class="th" data-accent="7C4DFF" style="--c:#7C4DFF" aria-label="بنفسجي"></button>
+      <button class="th" data-accent="0E9F6E" style="--c:#0E9F6E" aria-label="أخضر"></button>
+      <button class="th" data-accent="D6285B" style="--c:#D6285B" aria-label="أحمر"></button>
+      <button class="th" data-accent="111111" style="--c:#111111" aria-label="أسود"></button>
     </div>
     <div class="sizes" id="sizes">
       <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
@@ -1054,7 +1075,10 @@ function renderProjects() {
         if (wasCur) CUR = null;
         persist();
         renderProjects();
-        if (wasCur) newProject(true);
+        if (wasCur) {
+          if (projects.length) { openProject(projects.slice().sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); })[0].id); }
+          else { newProject(true); }
+        }
         toast('اتمسح «' + nm + '».');
       };
     };
@@ -1135,6 +1159,27 @@ document.getElementById('copycode').onclick = function () {
   copyText(document.getElementById('code').value, 'الكود اتنسخ.');
 };
 
+
+/* ---------- اللون ---------- */
+(function () {
+  var KEY = 'fream.accent';
+  function apply(c) {
+    if (c && c !== '1A73E8') document.documentElement.setAttribute('data-accent', c);
+    else document.documentElement.removeAttribute('data-accent');
+    document.querySelectorAll('.th').forEach(function (b) { b.classList.toggle('on', b.dataset.accent === (c || '1A73E8')); });
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  apply(saved || '1A73E8');
+  document.querySelectorAll('.th').forEach(function (b) {
+    b.onclick = function () {
+      try { localStorage.setItem(KEY, b.dataset.accent); } catch (e) {}
+      apply(b.dataset.accent);
+      toast('اللون اتغيّر.');
+    };
+  });
+})();
+
 /* ---------- boot ---------- */
 loadStore();
 document.getElementById('desc').addEventListener('input', markDirty);
@@ -1154,7 +1199,7 @@ document.getElementById('run').onclick = function () {
   updatePreviewBtn();
 };
 if (projects.length) { openProject(projects[0].id); }
-else { CUR = { id: uid(), name: 'مشروع جديد', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() }; projects.unshift(CUR); persist(); }
+else { CUR = { id: uid(), name: '', desc: '', prompt: '', code: '', w: 1080, h: 1920, updated: nowISO() }; projects.unshift(CUR); persist(); }
 applyCanvas();
 showWaiting();
 updatePreviewBtn();
