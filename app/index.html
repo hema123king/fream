@@ -100,6 +100,17 @@ textarea[readonly]{background:#FBFCFE}
 .export .dot{width:7px;height:7px;border-radius:50%;background:#16A36A}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
 .err{font-size:12.5px;color:#B3261E;margin-top:10px;font-family:var(--mono);direction:ltr;text-align:left;white-space:pre-wrap}
+.err{font-family:'TW';direction:rtl;text-align:right;line-height:1.8;font-size:12.5px}
+.sample{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.stag{background:#EAF2FE;color:#1A73E8;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:900}
+.slbl{font-size:12px;color:var(--muted)}
+.svid{border-radius:12px;overflow:hidden;background:#0E1620;line-height:0}
+.svid video{width:100%;max-height:190px;object-fit:contain;display:block;background:#0E1620}
+.snote{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.7}
+.contract{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.7}
+.prep{font-size:12px;color:#8A6413;background:#FFF8E6;border:1px solid #F0E1B6;border-radius:9px;padding:8px 11px;margin-top:9px;line-height:1.75;display:none}
+.prep.on{display:block}
 
 .dl{display:inline-flex;align-items:center;gap:8px;background:#16A36A;color:#fff;font-weight:900;font-size:13.5px;
   padding:9px 16px;border-radius:10px;text-decoration:none;margin-top:2px}
@@ -191,6 +202,11 @@ textarea[readonly]{background:#FBFCFE}
       <input class="pname" id="pname" value="مشروع جديد" aria-label="اسم المشروع">
       <button class="mini" id="newproj">مشروع جديد</button>
     </div>
+    <div class="sample" id="sample">
+      <div class="shead"><span class="stag">مثال</span><span class="slbl" id="sname">فيديو معمول بالمنصة</span></div>
+      <div class="svid"><video id="svid" muted playsinline autoplay preload="auto"></video></div>
+      <div class="snote">ده مثال لفيديو معمول بنفس المحرك. المحرك اللي تحت بيشتغل على كودك انت بس — مفيش أي مثال بيدخل في المعاينة.</div>
+    </div>
     <div class="sizes" id="sizes">
       <button class="sz on" data-w="1080" data-h="1920">شورتس ٩:١٦</button>
       <button class="sz" data-w="1920" data-h="1080">عادي ١٦:٩</button>
@@ -214,6 +230,8 @@ textarea[readonly]{background:#FBFCFE}
         <button class="mini" id="run">معاينة</button>
         <button class="mini exp" id="exp" title="يبعت الكود للسيرفر ويرجّع MP4"><span class="dot"></span>تصدير MP4</button></div>
       <textarea class="code" id="code" spellcheck="false" placeholder="الصق الكود هنا"></textarea>
+      <div class="contract">بيتّشغّل زي ما هو: HTML + CSS + JS عادي، والرسم بالكود. مفيش مكتبات خارجية.</div>
+      <div class="prep" id="prep"></div>
       <div class="err" id="err"></div>
     </div>
 
@@ -240,6 +258,38 @@ textarea[readonly]{background:#FBFCFE}
 </div>
 
 <script>
+var BUILD = '2027-01-02-1350';
+(function () {
+  try {
+    fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /var BUILD = '([^']+)'/.exec(t);
+      if (m && m[1] !== BUILD && !sessionStorage.getItem('fream.rl')) {
+        sessionStorage.setItem('fream.rl', '1');
+        location.replace(location.pathname + '?v=' + m[1]);
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
+
+/* ---------- بلوك المثال (منفصل تمامًا عن المعاينة) ---------- */
+var SAMPLES = [
+  { u: '../renders/4354246744.mp4', n: 'مثال: برومو فاتح' },
+  { u: '../renders/ebb245d5d9.mp4', n: 'مثال: أرقام' },
+  { u: '../renders/7e8caae1a5.mp4', n: 'مثال: لوجو' }
+];
+(function () {
+  var v = document.getElementById('svid'), i = 0, nameEl = document.getElementById('sname');
+  function play() {
+    v.src = SAMPLES[i].u;
+    nameEl.textContent = SAMPLES[i].n;
+    var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+  }
+  v.addEventListener('ended', function () { i = (i + 1) % SAMPLES.length; play(); });
+  v.addEventListener('error', function () { i = (i + 1) % SAMPLES.length; play(); });
+  setTimeout(function () { if (!v.duration || v.currentTime < 0.1) { i = (i + 1) % SAMPLES.length; play(); } }, 6000);
+  play();
+})();
+
 /* ---------- views ---------- */
 document.querySelectorAll('.tab').forEach(function (b) {
   b.onclick = function () {
@@ -283,7 +333,7 @@ IDENTITY.join('\n'),
 '',
 'قبل ما ترجّع الكود، راجع بنفسك: كل ثانية من الفيديو فيها عنصر متحرك؟ مجموع المشاهد يغطي المدة كاملة؟ لو لأ، صلّح قبل ما تسلّم.',
 '',
-'أي كود مش متوافق مع القواعد دي المنصة بترفضه.'
+'الكود بيتشغّل زي ما هو، وأي جزء فاضي في المدة بيظهرلك تنبيه قبل التصدير.'
   ].join('\n');
 }
 function refreshPrompt() {
@@ -366,17 +416,99 @@ function guessDur(src) {
   if (!max && d) max = parseFloat(d[1]);
   return max || 8;
 }
-var codeOk = true, codeProblems = [];
-function checkCode(src) {
-  var p = [];
-  if (!/<section[^>]*data-start=/.test(src)) p.push('مفيش مشاهد <section data-start> فمفيش تقسيم زمني.');
-  if (!/data-in=/.test(src) && !/data-parallax=/.test(src)) p.push('مفيش أي عنصر متحرك (data-in أو data-parallax).');
-  var banned = ['requestAnimationFrame', 'setTimeout', 'setInterval', 'Date.now', '@keyframes', 'transition:', 'export default', 'motionFrame', 'gsap', 'anime(', 'import '];
-  var found = banned.filter(function (b) { return src.indexOf(b) !== -1; });
-  if (found.length) p.push('فيه حاجات المحرك مش بيفهمها: ' + found.join('، ') + '.');
-  if (!/data-duration=/.test(src)) p.push('مفيش data-duration للمدة.');
-  return p;
+/* ---------- الكود: نشيل import/export ونشغّل الباقي، والأخطاء بسطرها ---------- */
+var lastErr = null;
+function shortLib(u) {
+  var s = String(u).replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  var parts = s.split('/').filter(Boolean);
+  if (parts.length < 2) return parts[0] || s;
+  var host = parts[0];
+  if (/^(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|skypack\.dev|cdn\.skypack\.dev)$/.test(host)) {
+    var i = parts.indexOf('npm');
+    var pkg = i >= 0 ? parts[i + 1] : parts[parts.length - 1];
+    return String(pkg || host).replace(/@.*$/, '').replace(/\.(js|mjs)$/, '');
+  }
+  return host.replace(/^www\./, '');
 }
+function prepare(src) {
+  var libs = [];
+  src = src.replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script>/gi, function (m) {
+    var u = /\bsrc=["']([^"']+)["']/i.exec(m);
+    if (u) libs.push(shortLib(u[1]));
+    return '';
+  });
+  src = src.replace(/(<script\b[^>]*?)\s+type=["']module["']/gi, '$1');
+  src = src.replace(/^[ \t]*import\s+[^;\n]*?\s+from\s*["']([^"']+)["'];?[ \t]*$/gm, function (m, from) { libs.push(shortLib(from)); return ''; });
+  src = src.replace(/^[ \t]*import\s+["']([^"']+)["'];?[ \t]*$/gm, function (m, from) { libs.push(shortLib(from)); return ''; });
+  src = src.replace(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g, function (m, from) { libs.push(shortLib(from)); return 'Promise.resolve({})'; });
+  src = src.replace(/^[ \t]*export\s+default\s+/gm, 'var __default = ');
+  src = src.replace(/^[ \t]*export\s+(async\s+function|function|const|let|var|class)\s+/gm, '$1 ');
+  src = src.replace(/^[ \t]*export\s*\{[^}]*\}\s*;?[ \t]*$/gm, '');
+  src = src.replace(/^[ \t]*export\s*\*\s*from\s*["'][^"']+["'];?[ \t]*$/gm, '');
+  libs = libs.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  var notes = libs.length ? ['الكود بيستخدم مكتبة خارجية (' + libs.join('، ') + ') والمحرك مش بيدعمها، فشيلنا الاستدعاء.'] : [];
+  return { src: src, notes: notes };
+}
+function arError(msg) {
+  var m = String(msg || '');
+  if (/Unexpected end of input|Unterminated|missing \} after function body|missing \) after argument list/i.test(m)) return 'ناقص قوس أو علامة إغلاق';
+  if (/Invalid or unexpected token/i.test(m)) return 'فيه حرف غلط في السطر ده';
+  if (/Unexpected token/i.test(m)) { var t = /Unexpected token '?([^']*)'?/.exec(m); return 'فيه علامة زيادة أو في مكان غلط' + (t && t[1] ? ' («' + t[1] + '»)' : ''); }
+  if (/is not defined/.test(m)) { var n = /([\w$]+) is not defined/.exec(m); return 'بيستخدم «' + (n ? n[1] : 'حاجة') + '» وهي مش معرّفة في الكود'; }
+  if (/is not a function/.test(m)) { var f = /([\w$.]+) is not a function/.exec(m); return '«' + (f ? f[1] : 'حاجة') + '» مش دالة'; }
+  if (/Cannot read|Cannot set|of undefined|of null/.test(m)) return 'بيحاول يقرأ حاجة مش موجودة';
+  if (/Unexpected reserved word/.test(m)) return 'فيه كلمة محجوزة مستخدمة غلط';
+  return 'فيه خطأ في الكتابة';
+}
+function scriptBlocks(src) {
+  var re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi, m, out = [];
+  while ((m = re.exec(src))) {
+    if (/\bsrc=/.test(m[1])) continue;
+    if (/type=["'](application\/json|text\/template)["']/i.test(m[1])) continue;
+    var upto = src.slice(0, m.index + m[0].indexOf('>') + 1);
+    out.push({ code: m[2], start: upto.split('\n').length });
+  }
+  return out;
+}
+function syntaxCheck(src) {
+  var blocks = scriptBlocks(src);
+  return new Promise(function (resolve) {
+    var i = 0;
+    function next() {
+      if (i >= blocks.length) { resolve(null); return; }
+      var b = blocks[i++];
+      var url = URL.createObjectURL(new Blob([b.code], { type: 'text/javascript' }));
+      var el = document.createElement('script'); el.src = url;
+      var done = false;
+      function fin(v) {
+        if (done) return; done = true;
+        window.removeEventListener('error', onErr, true);
+        el.remove(); URL.revokeObjectURL(url);
+        if (v) resolve(v); else next();
+      }
+      function onErr(e) {
+        var msg = String(e.message || '');
+        if (!/SyntaxError/.test(msg)) return;
+        fin({ line: b.start + Math.max(0, (e.lineno || 1) - 1), msg: msg });
+      }
+      window.addEventListener('error', onErr, true);
+      document.head.appendChild(el);
+      setTimeout(function () { fin(null); }, 500);
+    }
+    next();
+  });
+}
+window.addEventListener('message', function (ev) {
+  var d = ev.data;
+  if (!d || !d.freamErr) return;
+  if (String(d.freamErr.f || '').indexOf('fream.js') !== -1) return;
+  var codeLines = (document.getElementById('code').value || '').split('\n').length + 3;
+  var line = d.freamErr.l ? d.freamErr.l - (window.__codeStart ? window.__codeStart - 1 : 0) : 0;
+  var where = line > 0 && line <= codeLines ? 'سطر ' + line + ': ' : 'المعاينة وقفت: ';
+  lastErr = where + arError(d.freamErr.m) + '.';
+  var el = document.getElementById('err');
+  if (!el.textContent) el.textContent = lastErr;
+});
 function coverage(src) {
   var rootM = /id=["']root["'][^>]*data-duration=["']([\d.]+)["']/.exec(src);
   var tags = src.match(/<section[^>]*>/g) || [];
@@ -404,26 +536,43 @@ function coverage(src) {
   }
   return { dur: dur, empty: Math.round(empty * 10) / 10, total: dur };
 }
-function runCode(src) {
+async function runCode(src) {
   stop();
-  codeProblems = checkCode(src);
-  codeOk = codeProblems.length === 0;
+  var prep = prepare(src);
+  src = prep.src;
+  var prepEl = document.getElementById('prep');
+  prepEl.textContent = prep.notes.join(' ');
+  prepEl.className = 'prep' + (prep.notes.length ? ' on' : '');
+  var errEl0 = document.getElementById('err');
+  errEl0.textContent = '';
+  lastErr = null;
   if (!/id=["']root["']/.test(src)) {
     src = '<div id="root" data-duration="' + guessDur(src) + '">' + src + '</div>';
   }
   var base = location.href.replace(/[^/]*$/, '');
-  var doc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="' + base + '">' +
+  var head = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="' + base + '">' +
     '<style>@font-face{font-family:Tajawal;src:url(Tajawal-Regular.ttf)}@font-face{font-family:Tajawal;src:url(Tajawal-Bold.ttf);font-weight:700 900}' +
     'html,body{margin:0;background:#0E1620;overflow:hidden;font-family:Tajawal,sans-serif}' +
     'html{--W:' + CANVAS.w + 'px;--H:' + CANVAS.h + 'px;--S:' + Math.min(CANVAS.w, CANVAS.h) + 'px}' +
     '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}' +
-    '</style></head><body>' + src +
+    '</style></head><body>' +
+    '<script>window.addEventListener("error",function(e){try{parent.postMessage({freamErr:{m:String(e.message||""),l:e.lineno||0,f:String(e.filename||"")}},"*")}catch(_){}});<\/script>';
+  window.__codeStart = head.split('\n').length;
+  var bad = await syntaxCheck(src);
+  if (bad) {
+    lastErr = 'سطر ' + bad.line + ': ' + arError(bad.msg) + '.';
+    showWaiting();
+    document.getElementById('err').textContent = lastErr + ' صلّح السطر ده واعمل «معاينة» تاني.';
+    lastPreviewed = null;
+    updatePreviewBtn();
+    return;
+  }
+  var doc = head + src +
     '<script src="fream.js"><\/script>' +
     '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=(document.documentElement.clientWidth||innerWidth)/' + CANVAS.w + ';document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);setInterval(fit,300);<\/script>' +
     '</body></html>';
   stage.srcdoc = doc;
   var err = document.getElementById('err');
-  err.textContent = codeOk ? '' : 'الكود ده مش متوافق مع محرك فريم موشن: ' + codeProblems.join(' ') + ' انسخ البرومبت من جديد من خطوة ٢ وابعت لـAI يكتب بالعقد اللي فيه، أو اختار قالب من فوق.';
   stage.onload = function () {
     var w = stage.contentWindow;
     try {
@@ -432,7 +581,7 @@ function runCode(src) {
       tNow = 0; playing = true; last = performance.now();
       pico.className = 'pause';
       frame(0);
-    } catch (e) { err.textContent = String(e); }
+    } catch (e) { if (!lastErr) err.textContent = 'المعاينة وقفت: ' + arError(e && e.message) + '.'; }
   };
 }
 document.getElementById('run').onclick = function () { runCode(document.getElementById('code').value); };
@@ -481,10 +630,8 @@ async function poll(id) {
 expBtn.onclick = async function () {
   var code = document.getElementById('code').value;
   if (!code.trim()) { setNote('خانة الكود فاضية.', 'bad'); return; }
-  codeProblems = checkCode(code);
-  codeOk = codeProblems.length === 0;
-  if (!codeOk) {
-    setNote('مش هينفع أصدّر الكود ده: ' + codeProblems.join(' ') + ' صلّح الكود الأول (أو اختار قالب من فوق) وبعدها ابعت تاني.', 'bad');
+  if (lastErr) {
+    setNote('مش هصدّر كود فيه خطأ. ' + lastErr + ' صلّحه واعمل «معاينة» الأول.', 'bad');
     return;
   }
   if (code !== lastPreviewed) {
@@ -642,6 +789,7 @@ function updatePreviewBtn() {
 }
 function showWaiting() {
   stop();
+  stage.onload = null;
   stage.srcdoc = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>' +
     'html,body{margin:0;height:100%;background:#0E1620;font-family:sans-serif}' +
     'div{height:100%;display:flex;align-items:center;justify-content:center;color:#8FA3BA;font-size:15px;text-align:center;padding:20px;line-height:1.9}' +
