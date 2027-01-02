@@ -5,7 +5,9 @@ import puppeteer from 'puppeteer';
 
 const id = process.argv[2];
 const b64 = process.argv[3];
-if (!id || !b64) { console.error('usage: render-job.mjs <id> <code-base64>'); process.exit(2); }
+const W = parseInt(process.argv[4] || '1080', 10);
+const H = parseInt(process.argv[5] || '1920', 10);
+if (!id || !b64) { console.error('usage: render-job.mjs <id> <code-base64> [w] [h]'); process.exit(2); }
 
 const repo = process.cwd();
 const code = Buffer.from(b64, 'base64').toString('utf8');
@@ -32,7 +34,8 @@ const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-
 @font-face{font-family:Tajawal;src:url("${fontR}")}
 @font-face{font-family:Tajawal;src:url("${fontB}");font-weight:700 900}
 html,body{margin:0;background:#F4F7FB;overflow:hidden;font-family:Tajawal,sans-serif}
-#root{width:1920px;height:1080px;position:relative;overflow:hidden;background:#F4F7FB}
+html{--W:${W}px;--H:${H}px;--S:${Math.min(W, H)}px}
+#root{width:${W}px;height:${H}px;position:relative;overflow:hidden;background:#F4F7FB}
 </style></head><body>${body}
 <script>${engine}<\/script>
 <script>window.FREAM=window.fream;fream.collect();<\/script>
@@ -41,7 +44,7 @@ fs.writeFileSync('/tmp/job.html', html);
 
 const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb', '--hide-scrollbars'] });
 const page = await browser.newPage();
-await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
+await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
 await page.goto('file:///tmp/job.html', { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
 await page.evaluate(() => window.fream.collect());
@@ -62,4 +65,4 @@ const out = path.join(repo, 'renders', id + '.mp4');
 execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-framerate', String(fps),
   '-i', path.join(dir, 'f%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
   '-movflags', '+faststart', out], { stdio: 'inherit' });
-console.log('rendered', out, dur + 's', frames + ' frames', fs.statSync(out).size + ' bytes');
+console.log('rendered', out, dur + 's', frames + ' frames', W + 'x' + H, fs.statSync(out).size + ' bytes');
