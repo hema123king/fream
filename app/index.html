@@ -935,7 +935,7 @@ async function runCode(src) {
     '<style>@font-face{font-family:Tajawal;src:url(Tajawal-Regular.ttf)}@font-face{font-family:Tajawal;src:url(Tajawal-Bold.ttf);font-weight:700 900}' +
     'html,body{margin:0;background:#0E1620;overflow:hidden;font-family:Tajawal,sans-serif}' +
     'html{--W:' + CANVAS.w + 'px;--H:' + CANVAS.h + 'px;--S:' + Math.min(CANVAS.w, CANVAS.h) + 'px}' +
-    '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:relative;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}html{display:flex;align-items:center;justify-content:center;height:100%}' +
+    '#root{width:' + CANVAS.w + 'px;height:' + CANVAS.h + 'px;position:absolute;top:0;right:0;overflow:hidden;background:#F4F7FB;transform-origin:top right;transform:scale(var(--k,1))}' +
     '</style></head><body>' +
     '<script>window.addEventListener("error",function(e){try{parent.postMessage({freamErr:{m:String(e.message||""),l:e.lineno||0,f:String(e.filename||"")}},"*")}catch(_){}});<\/script>';
   window.__codeStart = head.split('\n').length;
@@ -950,7 +950,7 @@ async function runCode(src) {
   }
   var doc = head + src +
     '<script src="fream.js"><\/script>' +
-    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=Math.min((document.documentElement.clientWidth||innerWidth)/' + CANVAS.w + ', (document.documentElement.clientHeight||innerHeight)/' + CANVAS.h + ');document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);setInterval(fit,300);<\/script>' +
+    '<script>window.FREAM=window.fream;fream.collect();var fit=function(){var k=Math.min((document.documentElement.clientWidth||innerWidth)/' + CANVAS.w + ', (document.documentElement.clientHeight||innerHeight)/' + CANVAS.h + ');var r=document.getElementById("root");if(r){r.style.top=Math.max(0,((document.documentElement.clientHeight||innerHeight)-' + CANVAS.h + '*k)/2)+"px"};document.documentElement.style.setProperty("--k",k)};fit();addEventListener("resize",fit);setInterval(fit,300);<\/script>' +
     '</body></html>';
   stage.srcdoc = doc;
   var err = document.getElementById('err');
