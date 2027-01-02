@@ -1006,6 +1006,11 @@ async function poll(id) {
       } else {
         setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">' + linkTxt + '</a>');
       }
+      var fills = (m && m.fill && m.fill.emptyStretches) ? m.fill.emptyStretches : [];
+      if (fills.length) {
+        var ftxt = fills.map(function (x) { return 'من ' + x.from + ' لـ ' + x.to; }).join('، ');
+        warnTxt = (warnTxt ? warnTxt + ' ' : '') + 'وكمان ' + fills.length + ' جزء فاضي (' + ftxt + ' ثانية) — أكتر من نص الكادر فاضي.';
+      }
       var ed = document.getElementById('expdone');
       if (ed) {
         ed.innerHTML = (warnTxt ? '<div class="expwarn">' + warnTxt + '</div>' : '<div class="expok">الفيديو جاهز.</div>') +
