@@ -444,7 +444,7 @@ html.locked #lock{display:flex;position:fixed;inset:0;z-index:9999;align-items:c
 </div>
 
 <script>
-var BUILD = '2027-01-02-1350';
+var BUILD = '2027-01-02-1420';
 (function () {
   try {
     fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -513,11 +513,14 @@ IDENTITY.join('\n'),
 '4) ممنوع requestAnimationFrame أو Date.now أو setTimeout أو setInterval أو @keyframes أو transition أو أي مكتبة أو أي src خارجي.',
 '5) المدة كلها لازم تكون مغطّاة بمشاهد متتالية من أول ثانية لآخر ثانية: مجموع مدد المشاهد = المدة بالظبط، بدون فراغ وبدون تداخل. ممنوع أي جزء فاضي أو ساكن في أي لحظة.',
 '6) كل ثانية لازم يكون فيها عنصر ظاهر وبيتحرك، وأول فريم في كل مشهد فيه عنصر ظاهر.',
+'6أ) الحركة مستمرة طول المشهد — مش دخول وخلاص. في كل مشهد: عنصر أساسي data-in في أول المشهد و data-dur = مدة المشهد بالكامل بالمللي (مثال: مشهد ٣ ثواني → data-dur="3000") عشان يفضل بيتحرك لآخر فريم. ممنوع data-dur قصير (٦٠٠-٨٠٠) على العنصر الوحيد في المشهد.',
+'6ب) كل مشهد كمان فيه حركة تانية مستقلة: عنصر data-parallax (انزلاق بطيء طول الفيديو)، أو شريط/خط data-progress بيغطي مدّة المشهد، أو عنصر تاني بـ data-in متأخر و data-dur طويل. ممنوع أي مشهد ساكن بعد الدخول.',
+'6ج) غيّر الحركة بين المشاهد (grow ثم slide ثم wipe ثم pop) عشان الإيقاع ميملّش، وخلي كل مشهد فيه على الأقل عنصرين بيتحركوا في أوقات مختلفة.',
 '7) فلات 2D بس: ممنوع 3D وإيموجي وصور.',
 '8) كل كلمة عربية في نص واحد متواصل، ممنوع span لكل حرف.',
 '9) نفس الكود لازم يشتغل في المقاسين (عمودي وأفقي): استخدم var(--S) (أقصر ضلع في الكادر بالبكسل) في كل المقاسات، مثال font-size:calc(var(--S)*0.09) وwidth:calc(var(--S)*0.4). ممنوع مقاسات ثابتة بالبكسل للعناصر الكبيرة، وممنوع أي عنصر يخرج بره الكادر.',
 '',
-'قبل ما ترجّع الكود، راجع بنفسك: كل ثانية من الفيديو فيها عنصر متحرك؟ مجموع المشاهد يغطي المدة كاملة؟ لو لأ، صلّح قبل ما تسلّم.',
+'قبل ما ترجّع الكود، راجع بنفسك سطر بسطر: (١) كل ثانية فيها عنصر بيتحرك فعلًا؟ (٢) في كل مشهد عنصر data-dur = مدة المشهد كاملة؟ (٣) في كل مشهد حركة تانية (parallax أو progress أو عنصر متأخر)؟ (٤) مفيش مشهد بيدخل بحركة ثانية واحدة ويثبت؟ لو أي إجابة لأ، صلّح قبل ما تسلّم.',
 '',
 'الكود بيتشغّل زي ما هو، وأي جزء فاضي في المدة بيظهرلك تنبيه قبل التصدير.'
   ].join('\n');
@@ -794,7 +797,15 @@ async function poll(id) {
     try { d = await (await fetch(WORKER + '/status?id=' + id)).json(); } catch (e) { d = null; }
     if (!d || !d.state) continue;
     if (d.state === 'ready') {
-      setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">تحميل الفيديو (MP4)</a>');
+      var m = d.motion;
+      var longs = (m && m.longStretches) ? m.longStretches : [];
+      if (longs.length) {
+        var parts = longs.map(function (s) { return 'من ' + s.from + ' لـ ' + s.to; }).join('، ');
+        setNote('الفيديو طلع، بس فيه ' + longs.length + ' جزء واقف من غير حركة (' + parts + ' ثانية). الأفضل تبعت البرومبت تاني يخلّي الحركة مستمرة. ' +
+          '<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">حمّل برضه (MP4)</a>', 'bad');
+      } else {
+        setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">تحميل الفيديو (MP4)</a>');
+      }
       expBtn.disabled = false;
       return;
     }
