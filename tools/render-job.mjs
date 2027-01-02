@@ -107,13 +107,13 @@ function analyzeMotion(file, fpsA = 2, size = 48, maxDiff = 16, minStill = 1.2) 
     longStretches: stretches.filter(s => s.to - s.from >= minStill).map(s => ({ from: r2(s.from), to: r2(s.to), len: r2(s.to - s.from) }))
   };
 }
-/* ---- فاضي: نسبة البكسلات المختلفة عن لون الخلفية الغالب ---- */
-function analyzeFill(file, fpsA = 2, size = 32, tol = 44, maxEmpty = 0.58) {
+/* ---- تغطية: صندوق العناصر المختلفة عن لون الخلفية الغالب ---- */
+function analyzeFill(file, fpsA = 2, size = 40, tol = 40, minCov = 0.35) {
   const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file,
     '-vf', `fps=${fpsA},scale=${size}:${size}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
     { maxBuffer: 512 * 1024 * 1024 });
   const px = size * size * 3, n = Math.floor(raw.length / px);
-  const frames = [];
+  const out = [];
   for (let i = 0; i < n; i++) {
     const f = raw.subarray(i * px, (i + 1) * px);
     const bins = new Map();
@@ -124,26 +124,34 @@ function analyzeFill(file, fpsA = 2, size = 32, tol = 44, maxEmpty = 0.58) {
     let bestKey = 0, bestCount = -1;
     for (const [k, c] of bins) if (c > bestCount) { bestCount = c; bestKey = k; }
     const br = ((bestKey >> 8) & 15) * 17, bg = ((bestKey >> 4) & 15) * 17, bb = (bestKey & 15) * 17;
-    let near = 0;
-    for (let k = 0; k < px; k += 3) {
-      if (Math.abs(f[k] - br) + Math.abs(f[k + 1] - bg) + Math.abs(f[k + 2] - bb) <= tol) near++;
+    let x0 = size, y0 = size, x1 = -1, y1 = -1, cnt = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const k = (y * size + x) * 3;
+        if (Math.abs(f[k] - br) + Math.abs(f[k + 1] - bg) + Math.abs(f[k + 2] - bb) > tol) {
+          cnt++;
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
     }
-    frames.push({ t: +(i / fpsA).toFixed(2), share: +(near / (px / 3)).toFixed(3) });
+    const cov = x1 < 0 ? 0 : ((x1 - x0 + 1) * (y1 - y0 + 1)) / (size * size);
+    out.push({ t: +(i / fpsA).toFixed(2), cov: +cov.toFixed(3), cx: x1 < 0 ? 0 : +((x0 + x1) / 2 / size).toFixed(2), cy: y1 < 0 ? 0 : +((y0 + y1) / 2 / size).toFixed(2) });
   }
+  const low = out.filter(f => f.cov < minCov);
   const stretches = [];
   let cur = null;
-  for (const fr of frames) {
-    if (fr.share >= maxEmpty) {
-      if (!cur) cur = { from: fr.t, to: fr.t, share: fr.share };
-      else { cur.to = fr.t; cur.share = Math.max(cur.share, fr.share); }
-    } else if (cur) { stretches.push(cur); cur = null; }
+  for (const f of low) {
+    if (!cur) cur = { from: f.t, to: f.t, cov: f.cov };
+    else if (f.t - cur.to <= 0.51) { cur.to = f.t; cur.cov = Math.min(cur.cov, f.cov); }
+    else { stretches.push(cur); cur = { from: f.t, to: f.t, cov: f.cov }; }
   }
   if (cur) stretches.push(cur);
   return {
-    maxShare: frames.reduce((a, f) => Math.max(a, f.share), 0),
-    emptyStretches: stretches.filter(s => s.to - s.from >= 0.5)
-      .map(s => ({ from: +s.from.toFixed(2), to: +s.to.toFixed(2), share: s.share })),
-    frames: frames.filter(f => f.share >= maxEmpty).length
+    minCov: out.reduce((a, f) => Math.min(a, f.cov), 1),
+    lowStretches: stretches.filter(s => s.to - s.from >= 0.5)
+      .map(s => ({ from: +s.from.toFixed(2), to: +s.to.toFixed(2), cov: s.cov })),
+    frames: out.length
   };
 }
 
