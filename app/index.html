@@ -241,33 +241,41 @@ var TPL = [
             '- الخط: Tajawal Bold للعناوين.',
             '- المزاج: نضيف وهادي، شركة تقنية بتتكلم بثقة.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F4F7FB;overflow:hidden}\n' +
-      '.t{font-size:calc(var(--S)*.109);font-weight:900;color:#24364B;text-align:center;line-height:1.15}\n' +
-      '.sm{font-size:calc(var(--S)*.026);color:#5B7089;margin-top:calc(var(--S)*.013);text-align:center}\n' +
-      '.k{width:calc(var(--S)*.204);height:calc(var(--S)*.204);border-radius:calc(var(--S)*.059);background:#1A73E8;color:#fff;font-size:calc(var(--S)*.089);font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto calc(var(--S)*.028)}\n' +
-      '.blob{position:absolute;width:calc(var(--S)*.72);height:calc(var(--S)*.72);border-radius:50%;background:#EAF2FE}\n' +
-      '.blob2{position:absolute;width:calc(var(--S)*.39);height:calc(var(--S)*.39);border-radius:50%;background:#DCE9FB}\n' +
-      '.rule{width:calc(var(--S)*.48);height:calc(var(--S)*.011);border-radius:calc(var(--S)*.006);background:#1A73E8;margin:calc(var(--S)*.026) auto 0}</style>\n' +
+    code: '<style>.s{position:absolute;inset:0;overflow:hidden}\n.r{position:absolute;left:calc(var(--S)*.07);height:calc(var(--S)*.072);border-radius:calc(var(--S)*.012);transform-origin:right center;display:flex;align-items:center;justify-content:flex-end;padding:0 calc(var(--S)*.024);color:#fff;font-weight:900;font-size:calc(var(--S)*.036);overflow:hidden;white-space:nowrap}\n.h{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.06);font-size:calc(var(--S)*.068);font-weight:900}\n.k{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.05);width:calc(var(--S)*.19);height:calc(var(--S)*.19);border-radius:calc(var(--S)*.055);background:#F39A32;color:#fff;font-size:calc(var(--S)*.09);font-weight:900;display:flex;align-items:center;justify-content:center}</style>\n' +
       '<div id="root" data-duration="12">\n' +
-      '<section class="s" data-start="0" data-duration="4">' +
-      '<div class="blob" data-parallax="5" style="left:-240px;top:-200px"></div>' +
-      '<div class="blob2" data-parallax="-6" style="right:-140px;bottom:-160px"></div>' +
-      '<div style="position:relative;text-align:center">' +
-      '<div class="k" data-in="0" data-dur="700" data-anim="pop" data-ease="back.out">ف</div>' +
-      '<div class="t" data-in="350" data-dur="800" data-anim="rise">فريم موشن</div>' +
-      '<div class="rule" data-in="1100" data-dur="700" data-anim="grow"></div><div class="sm" data-in="2100" data-dur="700" data-anim="rise">اكتب وصفك، وخد فيديو</div><div class="sm" data-in="3000" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#9AAABF">بدون مونتاج</div></div></section>\n' +
-      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE">' +
-      '<div class="blob" data-parallax="-5" style="right:-280px;top:-220px;background:#DCE9FB"></div>' +
-      '<div style="position:relative;text-align:center">' +
-      '<div class="t" style="color:#1A73E8" data-in="0" data-dur="800" data-anim="slide">فيديو من كود</div>' +
-      '<div class="sm" data-in="700" data-dur="700" data-anim="rise">من غير مونتاج ولا برامج</div>' +
-      '<div class="rule" data-in="1900" data-dur="800" data-anim="grow" style="background:#24364B"></div><div class="sm" data-in="2900" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#9AAABF">HTML بس</div></div></section>\n' +
-      '<section class="s" data-start="8" data-duration="4" style="background:#24364B">' +
-      '<div class="blob" data-parallax="5.5" style="left:-220px;bottom:-280px;background:#2E445E"></div>' +
-      '<div style="position:relative;text-align:center">' +
-      '<div class="t" style="color:#fff" data-in="0" data-dur="900" data-anim="pop">فريم موشن</div>' +
-      '<div class="sm" style="color:#B9C7D8" data-in="600" data-dur="700" data-anim="rise">اكتب الوصف وخلّي المنصة تعمل الفيديو</div>' +
-      '<div class="rule" data-in="1700" data-dur="900" data-anim="grow" style="background:#F39A32"></div><div class="sm" data-in="2700" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#8FA3BA">من الكود للفيديو</div></div></section>\n' +
+      '<section class="s" data-start="0" data-duration="4" style="background:#F4F7FB">\n' +
+      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#24364B">فريم موشن</div>\n' +
+      '<div class="r" style="top:20%;width:calc(var(--S)*.86);background:#1A73E8" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '<div class="r" style="top:29%;width:calc(var(--S)*.70);background:#24364B" data-in="420" data-dur="700" data-anim="grow" data-distance="0"><span>فيديو من كود</span></div>\n' +
+      '<div class="r" style="top:38%;width:calc(var(--S)*.58);background:#1A73E8" data-in="840" data-dur="700" data-anim="grow" data-distance="0"><span>مقاسين: شورتس وعادي</span></div>\n' +
+      '<div class="r" style="top:47%;width:calc(var(--S)*.78);background:#24364B" data-in="1260" data-dur="700" data-anim="grow" data-distance="0"><span>من غير مونتاج</span></div>\n' +
+      '<div class="r" style="top:56%;width:calc(var(--S)*.86);background:#1A73E8" data-in="1680" data-dur="700" data-anim="grow" data-distance="0"><span>جاهز في دقيقة</span></div>\n' +
+      '<div class="r" style="top:65%;width:calc(var(--S)*.70);background:#24364B" data-in="2100" data-dur="700" data-anim="grow" data-distance="0"><span>اكتب الوصف</span></div>\n' +
+      '<div class="r" style="top:74%;width:calc(var(--S)*.58);background:#1A73E8" data-in="2520" data-dur="700" data-anim="grow" data-distance="0"><span>وخد فيديو</span></div>\n' +
+      '<div class="r" style="top:83%;width:calc(var(--S)*.78);background:#24364B" data-in="2940" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '<div class="r" style="top:92%;width:calc(var(--S)*.86);background:#1A73E8" data-in="3360" data-dur="700" data-anim="grow" data-distance="0"><span>من الكود</span></div>\n' +
+      '</section>\n' +
+      '<section class="s" data-start="4" data-duration="4" style="background:#EAF2FE">\n' +
+      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#24364B">فريم موشن</div>\n' +
+      '<div class="r" style="top:20%;width:calc(var(--S)*.86);background:#24364B" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>اكتب وصفك</span></div>\n' +
+      '<div class="r" style="top:29%;width:calc(var(--S)*.70);background:#1A73E8" data-in="420" data-dur="700" data-anim="grow" data-distance="0"><span>جملتين كفاية</span></div>\n' +
+      '<div class="r" style="top:38%;width:calc(var(--S)*.58);background:#24364B" data-in="840" data-dur="700" data-anim="grow" data-distance="0"><span>حوّله برومبت</span></div>\n' +
+      '<div class="r" style="top:47%;width:calc(var(--S)*.78);background:#1A73E8" data-in="1260" data-dur="700" data-anim="grow" data-distance="0"><span>الصق الكود</span></div>\n' +
+      '<div class="r" style="top:56%;width:calc(var(--S)*.86);background:#24364B" data-in="1680" data-dur="700" data-anim="grow" data-distance="0"><span>شوف المعاينة</span></div>\n' +
+      '<div class="r" style="top:65%;width:calc(var(--S)*.70);background:#1A73E8" data-in="2100" data-dur="700" data-anim="grow" data-distance="0"><span>صدّر MP4</span></div>\n' +
+      '<div class="r" style="top:74%;width:calc(var(--S)*.58);background:#24364B" data-in="2520" data-dur="700" data-anim="grow" data-distance="0"><span>بمقاسين</span></div>\n' +
+      '<div class="r" style="top:83%;width:calc(var(--S)*.78);background:#1A73E8" data-in="2940" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '</section>\n' +
+      '<section class="s" data-start="8" data-duration="4" style="background:#24364B">\n' +
+      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#fff">فريم موشن</div>\n' +
+      '<div class="r" style="top:20%;width:calc(var(--S)*.86);background:#F39A32" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '<div class="r" style="top:29%;width:calc(var(--S)*.70);background:#2E445E" data-in="420" data-dur="700" data-anim="grow" data-distance="0"><span>الوصف بيتحول فيديو</span></div>\n' +
+      '<div class="r" style="top:38%;width:calc(var(--S)*.58);background:#F39A32" data-in="840" data-dur="700" data-anim="grow" data-distance="0"><span>بدون برامج</span></div>\n' +
+      '<div class="r" style="top:47%;width:calc(var(--S)*.78);background:#2E445E" data-in="1260" data-dur="700" data-anim="grow" data-distance="0"><span>شورتس وعادي</span></div>\n' +
+      '<div class="r" style="top:56%;width:calc(var(--S)*.86);background:#F39A32" data-in="1680" data-dur="700" data-anim="grow" data-distance="0"><span>جاهز في دقيقة</span></div>\n' +
+      '<div class="r" style="top:65%;width:calc(var(--S)*.70);background:#2E445E" data-in="2100" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '<div class="r" style="top:74%;width:calc(var(--S)*.58);background:#F39A32" data-in="2520" data-dur="700" data-anim="grow" data-distance="0"><span>من الكود للفيديو</span></div>\n' +
+      '</section>\n' +
       '</div>'
   },
   {
@@ -277,19 +285,27 @@ var TPL = [
             '- الخط: Tajawal Bold للأرقام.',
             '- المزاج: أرقام كبيرة وواضحة، لغة أعمال.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--S)*.037);background:#F4F7FB;overflow:hidden}\n' +
-      '.c{width:calc(var(--S)*.39);height:calc(var(--S)*.26);border-radius:calc(var(--S)*.026);background:#fff;border:2px solid #E3EAF3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--S)*.007)}\n' +
-      '.n{font-size:calc(var(--S)*.089);font-weight:900;color:#16A36A}.l{font-size:calc(var(--S)*.026);color:#7A8AA0}\n' +
-      '.blob{position:absolute;width:calc(var(--S)*.83);height:calc(var(--S)*.83);border-radius:50%;background:#E9F6F0}\n' +
-      '.cap{position:absolute;bottom:calc(var(--S)*.11);right:0;left:0;text-align:center;font-size:calc(var(--S)*.041);font-weight:900;color:#24364B}</style>\n' +
+    code: '<style>.s{position:absolute;inset:0;overflow:hidden}\n.r{position:absolute;left:calc(var(--S)*.07);height:calc(var(--S)*.072);border-radius:calc(var(--S)*.012);transform-origin:right center;display:flex;align-items:center;justify-content:flex-end;padding:0 calc(var(--S)*.024);color:#fff;font-weight:900;font-size:calc(var(--S)*.036);overflow:hidden;white-space:nowrap}\n.h{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.06);font-size:calc(var(--S)*.068);font-weight:900}\n.k{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.05);width:calc(var(--S)*.19);height:calc(var(--S)*.19);border-radius:calc(var(--S)*.055);background:#F39A32;color:#fff;font-size:calc(var(--S)*.09);font-weight:900;display:flex;align-items:center;justify-content:center}</style>\n' +
       '<div id="root" data-duration="8">\n' +
-      '<section class="s" data-start="0" data-duration="8">' +
-      '<div class="blob" data-parallax="6" style="left:-320px;top:-260px"></div>' +
-      '<div class="c" data-in="0" data-dur="700" data-anim="slide"><div class="n">٢٤</div><div class="l">بيزنس في شهر</div></div>' +
-      '<div class="c" data-in="350" data-dur="700" data-anim="slide"><div class="n">٣×</div><div class="l">مشاهدات أكتر</div></div>' +
-      '<div class="cap" data-in="2200" data-dur="700" data-anim="rise">في شهر واحد بس</div>' +
-      '<div class="cap" data-in="4200" data-dur="800" data-anim="rise" style="bottom:calc(var(--S)*.055);font-size:calc(var(--S)*.028);color:#7A8AA0">أرقام بتتكلم</div><div class="cap" data-in="6000" data-dur="800" data-anim="rise" style="bottom:calc(var(--S)*.037);font-size:calc(var(--S)*.02);color:#A9B6C6">فريم موشن</div>' +
-      '</section></div>'
+      '<section class="s" data-start="0" data-duration="8">\n' +
+      '<div class="h" data-in="-600" data-dur="1" data-anim="rise" style="color:#24364B">أرقام في شهر</div>\n' +
+      '<div class="r" style="top:16.0%;width:calc(var(--S)*.86);background:#16A36A" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>٢٤ بيزنس</span></div>\n' +
+      '<div class="r" style="top:21.3%;width:calc(var(--S)*.74);background:#24364B" data-in="500" data-dur="700" data-anim="grow" data-distance="0"><span>٣× مشاهدات</span></div>\n' +
+      '<div class="r" style="top:26.6%;width:calc(var(--S)*.62);background:#16A36A" data-in="1000" data-dur="700" data-anim="grow" data-distance="0"><span>٨٧ فيديو</span></div>\n' +
+      '<div class="r" style="top:31.9%;width:calc(var(--S)*.80);background:#24364B" data-in="1500" data-dur="700" data-anim="grow" data-distance="0"><span>٤× تحويل</span></div>\n' +
+      '<div class="r" style="top:37.2%;width:calc(var(--S)*.86);background:#16A36A" data-in="2000" data-dur="700" data-anim="grow" data-distance="0"><span>في شهر واحد</span></div>\n' +
+      '<div class="r" style="top:42.5%;width:calc(var(--S)*.74);background:#24364B" data-in="2500" data-dur="700" data-anim="grow" data-distance="0"><span>أرقام بتتكلم</span></div>\n' +
+      '<div class="r" style="top:47.8%;width:calc(var(--S)*.62);background:#16A36A" data-in="3000" data-dur="700" data-anim="grow" data-distance="0"><span>من فريم موشن</span></div>\n' +
+      '<div class="r" style="top:53.1%;width:calc(var(--S)*.80);background:#24364B" data-in="3500" data-dur="700" data-anim="grow" data-distance="0"><span>كل رقم من الوصف</span></div>\n' +
+      '<div class="r" style="top:58.4%;width:calc(var(--S)*.86);background:#16A36A" data-in="4000" data-dur="700" data-anim="grow" data-distance="0"><span>٢٤ بيزنس</span></div>\n' +
+      '<div class="r" style="top:63.699999999999996%;width:calc(var(--S)*.74);background:#24364B" data-in="4500" data-dur="700" data-anim="grow" data-distance="0"><span>٣× مشاهدات</span></div>\n' +
+      '<div class="r" style="top:69.0%;width:calc(var(--S)*.62);background:#16A36A" data-in="5000" data-dur="700" data-anim="grow" data-distance="0"><span>٨٧ فيديو</span></div>\n' +
+      '<div class="r" style="top:74.3%;width:calc(var(--S)*.80);background:#24364B" data-in="5500" data-dur="700" data-anim="grow" data-distance="0"><span>٤× تحويل</span></div>\n' +
+      '<div class="r" style="top:79.6%;width:calc(var(--S)*.86);background:#16A36A" data-in="6000" data-dur="700" data-anim="grow" data-distance="0"><span>أرقام بتتكلم</span></div>\n' +
+      '<div class="r" style="top:84.89999999999999%;width:calc(var(--S)*.74);background:#24364B" data-in="6500" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '<div class="r" style="top:90.2%;width:calc(var(--S)*.62);background:#16A36A" data-in="7000" data-dur="700" data-anim="grow" data-distance="0"><span>كل رقم من الوصف</span></div>\n' +
+      '</section>\n' +
+      '</div>'
   },
   {
     n: 'لوجو', sw: '#F39A32', d: 'لوجو بيدخل وبعده الاسم. ٥ ثواني.',
@@ -298,21 +314,21 @@ var TPL = [
             '- الخط: Tajawal Bold.',
             '- المزاج: قوي ومباشر، لقطة واحدة.'
     ],
-    code: '<style>.s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#24364B;overflow:hidden}\n' +
-      '.k{width:calc(var(--S)*.278);height:calc(var(--S)*.278);border-radius:calc(var(--S)*.081);background:#F39A32;color:#fff;font-size:calc(var(--S)*.13);font-weight:900;display:flex;align-items:center;justify-content:center}\n' +
-      '.n{margin-top:calc(var(--S)*.031);font-size:calc(var(--S)*.059);font-weight:900;color:#fff;text-align:center}\n' +
-      '.sm{margin-top:calc(var(--S)*.013);font-size:calc(var(--S)*.026);color:#B9C7D8;text-align:center}\n' +
-      '.ring{position:absolute;width:calc(var(--S)*.39);height:calc(var(--S)*.39);border-radius:50%;border:6px solid #F39A32;opacity:.5}\n' +
-      '.blob{position:absolute;width:calc(var(--S)*.7);height:calc(var(--S)*.7);border-radius:50%;background:#2E445E}</style>\n' +
+    code: '<style>.s{position:absolute;inset:0;overflow:hidden}\n.r{position:absolute;left:calc(var(--S)*.07);height:calc(var(--S)*.072);border-radius:calc(var(--S)*.012);transform-origin:right center;display:flex;align-items:center;justify-content:flex-end;padding:0 calc(var(--S)*.024);color:#fff;font-weight:900;font-size:calc(var(--S)*.036);overflow:hidden;white-space:nowrap}\n.h{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.06);font-size:calc(var(--S)*.068);font-weight:900}\n.k{position:absolute;right:calc(var(--S)*.07);top:calc(var(--S)*.05);width:calc(var(--S)*.19);height:calc(var(--S)*.19);border-radius:calc(var(--S)*.055);background:#F39A32;color:#fff;font-size:calc(var(--S)*.09);font-weight:900;display:flex;align-items:center;justify-content:center}</style>\n' +
       '<div id="root" data-duration="5">\n' +
-      '<section class="s" data-start="0" data-duration="5">' +
-      '<div class="blob" data-parallax="6.5" style="right:-260px;bottom:-240px"></div>' +
-      '<div style="position:relative;text-align:center">' +
-      '<div class="ring" data-in="0" data-dur="1200" data-anim="pop" data-ease="sine.inOut" style="left:50%;top:50%;margin:-210px 0 0 -210px"></div>' +
-      '<div class="k" data-in="0" data-dur="800" data-anim="pop" data-ease="back.out">ف</div>' +
-      '<div class="n" data-in="500" data-dur="700" data-anim="rise">فريم موشن</div>' +
-      '<div class="sm" data-in="1600" data-dur="700" data-anim="rise">موشن جرافيك من الكود</div><div class="sm" data-in="2900" data-dur="700" data-anim="rise" style="font-size:calc(var(--S)*.02);color:#8FA3BA">فريم موشن</div></div>' +
-      '</section></div>'
+      '<section class="s" data-start="0" data-duration="5" style="background:#24364B">\n' +
+      '<div class="k" data-in="-600" data-dur="1" data-anim="pop">ف</div>\n' +
+      '<div class="r" style="top:34.0%;width:calc(var(--S)*.70);background:#F39A32" data-in="-400" data-dur="700" data-anim="grow" data-distance="0"><span>موشن جرافيك من الكود</span></div>\n' +
+      '<div class="r" style="top:40.4%;width:calc(var(--S)*.52);background:#3A5471" data-in="440" data-dur="700" data-anim="grow" data-distance="0"><span>شورتس وعادي</span></div>\n' +
+      '<div class="r" style="top:46.8%;width:calc(var(--S)*.62);background:#F39A32" data-in="880" data-dur="700" data-anim="grow" data-distance="0"><span>جاهز في دقيقة</span></div>\n' +
+      '<div class="r" style="top:53.2%;width:calc(var(--S)*.46);background:#3A5471" data-in="1320" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '<div class="r" style="top:59.6%;width:calc(var(--S)*.70);background:#F39A32" data-in="1760" data-dur="700" data-anim="grow" data-distance="0"><span>من الكود للفيديو</span></div>\n' +
+      '<div class="r" style="top:66.0%;width:calc(var(--S)*.52);background:#3A5471" data-in="2200" data-dur="700" data-anim="grow" data-distance="0"><span>اكتب وصفك</span></div>\n' +
+      '<div class="r" style="top:72.4%;width:calc(var(--S)*.62);background:#F39A32" data-in="2640" data-dur="700" data-anim="grow" data-distance="0"><span>وخد فيديو</span></div>\n' +
+      '<div class="r" style="top:78.80000000000001%;width:calc(var(--S)*.46);background:#3A5471" data-in="3080" data-dur="700" data-anim="grow" data-distance="0"><span>بمقاسين</span></div>\n' +
+      '<div class="r" style="top:85.2%;width:calc(var(--S)*.70);background:#F39A32" data-in="3520" data-dur="700" data-anim="grow" data-distance="0"><span>فريم موشن</span></div>\n' +
+      '</section>\n' +
+      '</div>'
   }
 ];
 var SEL = 0;
