@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فريم موشن — العقد والقواعد</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231A73E8'/%3E%3Ctext x='32' y='45' font-size='38' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%D9%81%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'TW';src:url(Tajawal-Regular.ttf);font-weight:400}
+@font-face{font-family:'TW';src:url(Tajawal-Bold.ttf);font-weight:700 900}
+:root{--ink:#24364B;--muted:#7A8AA0;--blue:#1A73E8;--line:#E3EAF3;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F7FB;color:var(--ink);font-family:'TW',sans-serif}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#1A73E8,#2477D4);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.bname{font-weight:900;font-size:17px}
+.back{margin-inline-start:auto;color:var(--blue);text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 40px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;font-size:14.5px;line-height:1.9}
+.doc h2{font-size:17px;margin:18px 0 8px}
+.doc h2:first-child{margin-top:0}
+.doc p{margin-bottom:8px;color:#3D5170}
+.doc code{font-family:var(--mono);font-size:12.5px;background:#F1F5FB;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block}
+.doc pre{font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left;background:#FBFCFE;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;line-height:1.8;margin:10px 0 4px}
+.doc table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px}
+.doc th,.doc td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right}
+.doc th{color:var(--muted);font-weight:700;font-size:12.5px}
+@media (max-width:767px){
+  .doc table{display:block;font-size:13px}
+  .doc tr:first-child{display:none}
+  .doc tbody,.doc tr,.doc td{display:block;width:100%}
+  .doc tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#FBFCFE}
+  .doc td{border:0;padding:3px 0}
+  .doc td:first-child{font-weight:700;margin-bottom:2px}
+  .doc td code{display:block;white-space:normal;word-break:break-word}
+}
+</style></head>
+<body>
+<div class="top"><div class="mark">ف</div><div class="bname">فريم موشن</div><a class="back" href="index.html">المحرر</a></div>
+<div class="wrap">
+<div class="doc">
+      <h2>إيه اللي المنصة بتستقبله</h2>
+      <p>ملف واحد HTML فيه CSS و JS. مفيش مكتبات خارجية، مفيش صور خارجية، مفيش طلبات شبكة. أي حاجة على الشاشة لازم تكون دالة في الزمن: المحرك بينادي <code>fream.seek(t)</code> وبيصوّر الإطار، فمفيش مؤقتات ولا أنيميشن CSS.</p>
+
+      <h2>العقد — ٤ حاجات</h2>
+      <table>
+        <tr><th>الحاجة</th><th>الشكل</th><th>المعنى</th></tr>
+        <tr><td>الجذر</td><td><code>&lt;div id="root" data-duration="12"&gt;</code></td><td>المدة الكلية بالثواني</td></tr>
+        <tr><td>مشهد</td><td><code>&lt;section data-start="0" data-duration="4"&gt;</code></td><td>بيظهر من الثانية ٠ لـ ٤</td></tr>
+        <tr><td>عنصر متحرك</td><td><code>data-in="250" data-dur="700" data-anim="rise"</code></td><td>بيبدأ بعد ٢٥٠ مللي من بداية المشهد، حركته ٧٠٠ مللي</td></tr>
+        <tr><td>المتحكم</td><td><code>fream.seek(t)</code></td><td>الزمن بالثواني — ده اللي بيحرّك كل حاجة</td></tr>
+      </table>
+
+      <h2>قيم الحركة</h2>
+      <p><code>data-anim</code>: <code>rise</code> <code>drop</code> <code>slide</code> <code>slideL</code> <code>pop</code> <code>grow</code> <code>draw</code> <code>wipe</code></p>
+      <p><code>data-ease</code>: <code>power4.out</code> <code>power2.inOut</code> <code>expo.out</code> <code>sine.inOut</code> <code>back.out</code> <code>linear</code> — و<code>data-distance</code> بالبكسل.</p>
+      <p>وشريط تقدم: <code>data-progress</code> على العنصر، وبيتحسب من <code>data-start</code> و<code>data-duration</code> بتوعه.</p>
+
+      <h2>أقل مثال شغّال</h2>
+      <pre>&lt;style&gt;
+  .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F4F7FB}
+  .t{font-size:110px;font-weight:900;color:#24364B}
+&lt;/style&gt;
+
+&lt;section class="s" data-start="0" data-duration="3"&gt;
+  &lt;div class="t" data-in="0" data-dur="700" data-anim="rise"&gt;فريم موشن&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class="s" data-start="3" data-duration="3" style="background:#24364B"&gt;
+  &lt;div class="t" style="color:#fff" data-in="0" data-dur="700" data-anim="pop"&gt;من كود&lt;/div&gt;
+&lt;/section&gt;</pre>
+
+      <h2>الأفكار الأربعة (من ريموشن، من غير كوده)</h2>
+      <p><b>composition</b> — المشهد شجرة على خط زمني مطلق، مش سلسلة أوامر.</p>
+      <p><b>sequence</b> — تسلسل متداخل: جوه المشهد توقيت فرعي بيبدأ من صفر.</p>
+      <p><b>interpolate</b> — <code>interpolate(t,[a,b],[x,y],ease)</code>: قيمة بتتغيّر بنسبة، مش حركة جاهزة.</p>
+      <p><b>spring</b> — ارتداد بسيط: تجاوز بسيط وبعدين استقرار، بدل منحنى ثابت.</p>
+
+      <h2>ممنوع</h2>
+      <p><code>requestAnimationFrame</code> · <code>Date.now</code> · <code>setTimeout</code> · <code>@keyframes</code> · <code>transition</code> · أي <code>src</code> خارجي · أي مكتبة. أي واحدة من دول بتخلي الرندر يطلع مختلف عن المعاينة.</p>
+    </div>
+  </div>
+
+</div>
+</body></html>
