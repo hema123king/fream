@@ -998,10 +998,10 @@ async function poll(id) {
       } else {
         setNote('<a class="dl" href="' + d.url + '" download target="_blank" rel="noopener">' + linkTxt + '</a>');
       }
-      var fills = (m && m.fill && m.fill.emptyStretches) ? m.fill.emptyStretches : [];
+      var fills = (m && m.fill && m.fill.lowStretches) ? m.fill.lowStretches : [];
       if (fills.length) {
         var ftxt = fills.map(function (x) { return 'من ' + x.from + ' لـ ' + x.to; }).join('، ');
-        warnTxt = (warnTxt ? warnTxt + ' ' : '') + 'وكمان ' + fills.length + ' جزء فاضي (' + ftxt + ' ثانية) — أكتر من نص الكادر فاضي.';
+        warnTxt = (warnTxt ? warnTxt + ' ' : '') + 'وكمان ' + fills.length + ' جزء فيه محتوى صغير (' + ftxt + ' ثانية) — العنصر الأساسي مش مغطي الكادر.';
       }
       var ed = document.getElementById('expdone');
       if (ed) {
